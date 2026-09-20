@@ -19,7 +19,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Aadrit | AI/ML & Systems Developer",
+  title: "Aadrit",
   description:
     "Portfolio of Aadrit. Computer Science undergraduate at SRM University AP building lightweight machine learning systems in Python and systems software in C.",
   keywords: [
@@ -56,7 +56,7 @@ export const metadata: Metadata = {
     apple: "/favicon.svg",
   },
   openGraph: {
-    title: "Aadrit | AI/ML & Systems Developer",
+    title: "Aadrit",
     description:
       "Computer Science undergraduate at SRM University AP building lightweight machine learning systems in Python and systems software in C.",
     url: "https://aadrit.tech",
@@ -74,7 +74,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Aadrit | AI/ML & Systems Developer",
+    title: "Aadrit",
     description:
       "Computer Science undergraduate at SRM University AP building lightweight machine learning systems in Python and systems software in C.",
     images: ["/images/aadrit.png"],
