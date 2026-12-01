@@ -36,9 +36,9 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Aadrit" }],
   creator: "Aadrit",
-  metadataBase: new URL("https://aadrit.tech"),
+  metadataBase: new URL("https://aadrit.space"),
   alternates: {
-    canonical: "https://aadrit.tech",
+    canonical: "https://aadrit.space",
   },
   robots: {
     index: true,
@@ -60,7 +60,7 @@ export const metadata: Metadata = {
     title: "Aadrit",
     description:
       "Computer Science undergraduate at SRM University AP building lightweight machine learning systems in Python and systems software in C.",
-    url: "https://aadrit.tech",
+    url: "https://aadrit.space",
     siteName: "Aadrit Portfolio",
     images: [
       {
@@ -86,8 +86,8 @@ const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: profile.name,
-  url: "https://aadrit.tech",
-  image: "https://aadrit.tech/images/aadrit.png",
+  url: "https://aadrit.space",
+  image: "https://aadrit.space/images/aadrit.png",
   jobTitle: profile.role,
   affiliation: {
     "@type": "Organization",

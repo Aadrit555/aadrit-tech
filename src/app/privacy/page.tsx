@@ -4,7 +4,7 @@ import { profile } from "@/data/portfolio";
 
 export const metadata = {
   title: "Privacy Policy | Aadrit",
-  description: "Privacy policy and data handling practices for aadrit.tech",
+  description: "Privacy policy and data handling practices for aadrit.space",
 };
 
 export default function PrivacyPage() {
@@ -23,7 +23,7 @@ export default function PrivacyPage() {
           <span>1. Overview</span>
         </h2>
         <p>
-          This website (<span className="font-mono text-zinc-900 font-medium">aadrit.tech</span>) is the personal
+          This website (<span className="font-mono text-zinc-900 font-medium">aadrit.space</span>) is the personal
           portfolio of Aadrit. It does not use third-party advertising cookies, commercial tracking pixels,
           or invasive behavioral analytics.
         </p>

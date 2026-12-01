@@ -1,4 +1,4 @@
-# aadrit.tech
+# aadrit.space
 
 > Personal engineering portfolio for **Aadrit** — AI/ML & Systems Developer · Computer Science Undergraduate at SRM University AP.
 

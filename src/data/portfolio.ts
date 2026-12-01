@@ -156,13 +156,13 @@ export const projects: Project[] = [
     id: "aadrit-tech",
     tmNumber: "05",
     category: "Web Development",
-    title: "aadrit.tech",
+    title: "aadrit.space",
     description:
       "Personal developer portfolio built with Next.js and Tailwind CSS, featuring an interactive command palette, terminal console, and live GitHub activity.",
     bullets: [
       "Built using Next.js 14 App Router and TypeScript.",
       "Fast, responsive interface with keyboard shortcuts and clean typography.",
-      "Open-source and deployed on Vercel.",
+      "Open-source and hosted at aadrit.space.",
     ],
     tags: ["Next.js", "TypeScript", "Tailwind CSS", "React"],
     technicalDetails: [

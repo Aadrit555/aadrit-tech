@@ -9,7 +9,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/admin", "/admin/", "/api/admin", "/api/admin/"],
       },
     ],
-    sitemap: "https://aadrit.tech/sitemap.xml",
+    sitemap: "https://aadrit.space/sitemap.xml",
   };
 }
 

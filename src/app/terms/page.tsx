@@ -3,7 +3,7 @@ import LegalPage from "@/components/LegalPage";
 
 export const metadata = {
   title: "Terms of Use | Aadrit",
-  description: "Terms and conditions of use for aadrit.tech",
+  description: "Terms and conditions of use for aadrit.space",
 };
 
 export default function TermsPage() {
@@ -22,7 +22,7 @@ export default function TermsPage() {
           <span>1. Agreement & Acceptance</span>
         </h2>
         <p>
-          By accessing and using this website (<span className="font-mono text-zinc-900 font-medium">aadrit.tech</span>),
+          By accessing and using this website (<span className="font-mono text-zinc-900 font-medium">aadrit.space</span>),
           you agree to these Terms of Use and applicable regulations.
         </p>
       </section>

@@ -4,7 +4,8 @@ import { verifySessionTokenEdge } from "@/lib/edge-crypto";
 
 const ALLOWED_ORIGINS = new Set(
   [
-    "https://aadrit.tech",
+    "https://aadrit.space",
+    "https://www.aadrit.space",
     "http://localhost:3000",
     "http://127.0.0.1:3000",
     process.env.ALLOWED_ORIGIN,

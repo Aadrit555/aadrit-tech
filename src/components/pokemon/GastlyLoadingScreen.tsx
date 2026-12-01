@@ -67,7 +67,7 @@ export default function GastlyLoadingScreen() {
       {/* Top Telemetry Header */}
       <div className="absolute top-4 left-4 sm:top-6 sm:left-6 flex items-center gap-2 font-mono text-xs text-[#2e2154]">
         <span className="w-2 h-2 rounded-full bg-[#2e2154] animate-ping" />
-        <span className="font-bold tracking-wider">AADRIT.TECH // SYSTEM BOOT</span>
+        <span className="font-bold tracking-wider">AADRIT.SPACE // SYSTEM BOOT</span>
       </div>
 
       {/* Gastly Animation */}
