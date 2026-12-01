@@ -1,5 +1,3 @@
-"use client";
-
 interface TimelineItem {
   role: string;
   organization: string;

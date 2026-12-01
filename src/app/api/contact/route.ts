@@ -4,35 +4,44 @@ import { sanitizeInput, getClientIp } from "@/lib/security";
 import { checkRateLimit } from "@/lib/rate-limiter";
 import { saveMessage } from "@/lib/storage";
 
-const contactSchema = z.object({
-  name: z
+const sanitizedText = (min: number, max: number, label: string, minMsg?: string) =>
+  z
     .string()
-    .min(2, "Name must be at least 2 characters")
-    .max(80, "Name cannot exceed 80 characters"),
+    .transform(sanitizeInput)
+    .pipe(
+      z
+        .string()
+        .min(min, minMsg ?? `${label} must be at least ${min} characters`)
+        .max(max, `${label} cannot exceed ${max} characters`)
+    );
+
+const contactSchema = z.object({
+  name: sanitizedText(2, 80, "Name"),
   email: z
     .string()
-    .email("Please provide a valid email address")
-    .max(120, "Email cannot exceed 120 characters"),
-  subject: z
-    .string()
-    .min(2, "Subject must be at least 2 characters")
-    .max(150, "Subject cannot exceed 150 characters"),
-  message: z
-    .string()
-    .min(5, "Message must be at least 5 characters")
-    .max(2500, "Message cannot exceed 2500 characters"),
+    .transform(sanitizeInput)
+    .pipe(
+      z
+        .string()
+        .email("Please provide a valid email address")
+        .max(120, "Email cannot exceed 120 characters")
+    ),
+  subject: sanitizedText(2, 150, "Subject"),
+  message: sanitizedText(5, 2500, "Message"),
   // Anti-spam honeypot field (bots fill this, legitimate users leave empty)
   hp_company: z.string().optional(),
 });
+
+const MAX_PAYLOAD_BYTES = 32 * 1024;
 
 export async function POST(request: Request) {
   try {
     const ip = getClientIp(request);
     const userAgent = request.headers.get("user-agent") || "unknown";
 
-    // 1. Payload Size Guard (Max 32KB)
+    // 1. Payload Size Guard (Max 32KB) — pre-check Content-Length header
     const contentLength = request.headers.get("content-length");
-    if (contentLength && parseInt(contentLength, 10) > 32 * 1024) {
+    if (contentLength && parseInt(contentLength, 10) > MAX_PAYLOAD_BYTES) {
       return NextResponse.json(
         { error: "Payload exceeds maximum allowed size (32KB)" },
         { status: 413 }
@@ -51,10 +60,18 @@ export async function POST(request: Request) {
       );
     }
 
-    // 3. Parse & Validate Payload
+    // 3. Enforce actual byte-size limit on body before JSON.parse
+    const rawBody = await request.text();
+    if (Buffer.byteLength(rawBody, "utf8") > MAX_PAYLOAD_BYTES) {
+      return NextResponse.json(
+        { error: "Payload exceeds maximum allowed size (32KB)" },
+        { status: 413 }
+      );
+    }
+
     let body: unknown;
     try {
-      body = await request.json();
+      body = JSON.parse(rawBody);
     } catch {
       return NextResponse.json({ error: "Invalid JSON body provided" }, { status: 400 });
     }
@@ -76,18 +93,12 @@ export async function POST(request: Request) {
       });
     }
 
-    // 5. Server-side defense-in-depth input normalization
-    const sanitizedName = sanitizeInput(name);
-    const sanitizedEmail = sanitizeInput(email);
-    const sanitizedSubject = sanitizeInput(subject);
-    const sanitizedMessage = sanitizeInput(message);
-
-    // 6. Save message (without persisting visitor IP address to preserve privacy)
+    // 5. Save message (without persisting visitor IP address to preserve privacy)
     const saved = saveMessage({
-      name: sanitizedName,
-      email: sanitizedEmail,
-      subject: sanitizedSubject,
-      message: sanitizedMessage,
+      name,
+      email,
+      subject,
+      message,
       userAgent: sanitizeInput(userAgent).slice(0, 200),
     });
 
@@ -105,14 +116,8 @@ export async function POST(request: Request) {
 }
 
 // Reject unsupported HTTP methods
-export async function GET() {
+async function methodNotAllowed() {
   return NextResponse.json({ error: "Method Not Allowed" }, { status: 405 });
 }
 
-export async function PUT() {
-  return NextResponse.json({ error: "Method Not Allowed" }, { status: 405 });
-}
-
-export async function DELETE() {
-  return NextResponse.json({ error: "Method Not Allowed" }, { status: 405 });
-}
+export { methodNotAllowed as GET, methodNotAllowed as PUT, methodNotAllowed as DELETE };

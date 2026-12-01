@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { Mail, Volume2, VolumeX } from "lucide-react";
-import { profile } from "@/data/portfolio";
+import { playSound, stopSound } from "@/lib/client";
 
 const ROLES = [
   "Machine Learning & Systems",
@@ -12,52 +12,46 @@ const ROLES = [
   "MANAK Inspire Awardee",
 ];
 
-export default function RohanHero() {
+const QUICK_LINKS: [string, string][] = [
+  ["#projects", "view projects"],
+  ["#skills", "skills"],
+  ["#timeline", "timeline"],
+  ["#services", "services"],
+  ["#contact", "contact me"],
+];
+
+export default function Hero() {
   const [roleIndex, setRoleIndex] = useState(0);
   const [fadeState, setFadeState] = useState<"in" | "out">("in");
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
+    let timeoutId: ReturnType<typeof setTimeout> | null = null;
     const interval = setInterval(() => {
       setFadeState("out");
-      setTimeout(() => {
+      timeoutId = setTimeout(() => {
         setRoleIndex((prev) => (prev + 1) % ROLES.length);
         setFadeState("in");
       }, 300);
     }, 3200);
 
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+      if (timeoutId) clearTimeout(timeoutId);
+      stopSound(audioRef);
+    };
   }, []);
 
   const toggleSound = () => {
     if (isPlayingAudio) {
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current = null;
-      }
+      stopSound(audioRef);
       setIsPlayingAudio(false);
       return;
     }
 
-    try {
-      const cry = new Audio("/sounds/rayquaza_cry.mp3");
-      cry.volume = 0.75;
-      audioRef.current = cry;
-      setIsPlayingAudio(true);
-
-      cry.onended = () => {
-        setIsPlayingAudio(false);
-        audioRef.current = null;
-      };
-      cry.onerror = () => {
-        setIsPlayingAudio(false);
-        audioRef.current = null;
-      };
-      cry.play().catch(() => setIsPlayingAudio(false));
-    } catch {
-      setIsPlayingAudio(false);
-    }
+    setIsPlayingAudio(true);
+    playSound("/sounds/rayquaza_cry.mp3", 0.75, audioRef, () => setIsPlayingAudio(false));
   };
 
   return (
@@ -70,7 +64,7 @@ export default function RohanHero() {
           {/* Main Title + Rotated "open to work." badge */}
           <div className="flex flex-col sm:flex-row sm:items-center">
             <h1
-              className="text-4xl sm:text-6xl md:text-7xl font-semibold lowercase leading-none tracking-tight font-sans text-zinc-950"
+              className="text-4xl sm:text-6xl md:text-7xl font-semibold lowercase tracking-tight font-sans text-zinc-950"
               style={{ lineHeight: 1.05 }}
             >
               aadrit
@@ -78,7 +72,7 @@ export default function RohanHero() {
 
             <a
               href="#contact"
-              className="group self-start sm:rotate-[90deg] sm:origin-center-left sm:ml-6 mt-3 sm:mt-0 bg-white px-3 py-1 text-xs border border-zinc-200 text-zinc-800 font-mono tracking-widest hover:shadow-sm transition-all duration-300 hover:scale-105 relative cursor-pointer"
+              className="group self-start sm:rotate-[90deg] sm:ml-6 mt-3 sm:mt-0 bg-white px-3 py-1 text-xs border border-zinc-200 text-zinc-800 font-mono tracking-widest hover:shadow-sm transition-all duration-300 hover:scale-105 relative cursor-pointer"
               style={{ height: "fit-content" }}
             >
               <span className="inline-flex items-center gap-1.5 transition-all duration-300 group-hover:opacity-0">
@@ -100,7 +94,7 @@ export default function RohanHero() {
             <span
               className={`inline-block font-bold text-zinc-950 transition-all duration-300 ${fadeState === "in"
                 ? "opacity-100 translate-y-0 blur-none"
-                : "opacity-0 -translate-y-1 blur-xs"
+                : "opacity-0 -translate-y-1 blur-[2px]"
                 }`}
             >
               {ROLES[roleIndex]}
@@ -144,57 +138,24 @@ export default function RohanHero() {
 
       {/* Quick Jump Links with 45° Arrow Rotation and Hoenn Audio Pill */}
       <div className="flex flex-wrap items-center gap-3 sm:gap-6 mt-1 text-sm font-medium">
-        <a
-          href="#projects"
-          className="hover:underline underline-offset-2 group text-zinc-900 font-semibold flex items-center gap-1"
-        >
-          <span>view projects</span>
-          <span className="inline-block group-hover:rotate-45 transition-transform duration-200 text-emerald-600 font-bold">
-            ↑
-          </span>
-        </a>
-        <a
-          href="#skills"
-          className="hover:underline underline-offset-2 group text-zinc-900 font-semibold flex items-center gap-1"
-        >
-          <span>skills</span>
-          <span className="inline-block group-hover:rotate-45 transition-transform duration-200 text-emerald-600 font-bold">
-            ↑
-          </span>
-        </a>
-        <a
-          href="#timeline"
-          className="hover:underline underline-offset-2 group text-zinc-900 font-semibold flex items-center gap-1"
-        >
-          <span>timeline</span>
-          <span className="inline-block group-hover:rotate-45 transition-transform duration-200 text-emerald-600 font-bold">
-            ↑
-          </span>
-        </a>
-        <a
-          href="#services"
-          className="hover:underline underline-offset-2 group text-zinc-900 font-semibold flex items-center gap-1"
-        >
-          <span>services</span>
-          <span className="inline-block group-hover:rotate-45 transition-transform duration-200 text-emerald-600 font-bold">
-            ↑
-          </span>
-        </a>
-        <a
-          href="#contact"
-          className="hover:underline underline-offset-2 group text-zinc-900 font-semibold flex items-center gap-1"
-        >
-          <span>contact me</span>
-          <span className="inline-block group-hover:rotate-45 transition-transform duration-200 text-emerald-600 font-bold">
-            ↑
-          </span>
-        </a>
+        {QUICK_LINKS.map(([href, label]) => (
+          <a
+            key={href}
+            href={href}
+            className="hover:underline underline-offset-2 group text-zinc-900 font-semibold flex items-center gap-1"
+          >
+            <span>{label}</span>
+            <span className="inline-block group-hover:rotate-45 transition-transform duration-200 text-emerald-600 font-bold">
+              ↑
+            </span>
+          </a>
+        ))}
 
         {/* Sound Pill */}
         <button
           type="button"
           onClick={toggleSound}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-800 font-semibold hover:border-emerald-500 transition-all cursor-pointer ml-auto shadow-2xs"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-800 font-semibold hover:border-emerald-500 transition-all cursor-pointer ml-auto shadow-sm"
           title="Play Sound (Rayquaza Cry)"
         >
           {isPlayingAudio ? (

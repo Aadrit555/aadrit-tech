@@ -1,62 +1,59 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 
-interface GastlyLoadingScreenProps {
-  onComplete?: () => void;
+function getStatusText(progress: number): string {
+  if (progress < 25) return "INITIALIZING WORKSTATION...";
+  if (progress < 55) return "LOADING SYSTEMS & ML MODELS...";
+  if (progress < 85) return "MOUNTING DIAGNOSTICS...";
+  if (progress < 100) return "CONFIGURING INTERFACE...";
+  return "WORKSTATION READY";
 }
 
-export default function GastlyLoadingScreen({ onComplete }: GastlyLoadingScreenProps) {
+export default function GastlyLoadingScreen() {
   const [loading, setLoading] = useState(true);
   const [isFading, setIsFading] = useState(false);
   const [progress, setProgress] = useState(0);
-  const [statusText, setStatusText] = useState("INITIALIZING WORKSTATION...");
-  const hasFinishedRef = useRef(false);
 
-  const finishLoading = useCallback(() => {
-    if (hasFinishedRef.current) return;
-    hasFinishedRef.current = true;
-
-    setIsFading(true);
-    const fadeTimer = setTimeout(() => {
-      setLoading(false);
-      if (onComplete) onComplete();
-    }, 500);
-    return () => clearTimeout(fadeTimer);
-  }, [onComplete]);
-
-  // Mandatory 4.5-second loading sequence
+  // Mandatory 4.5-second loading sequence (skipped when reduced motion requested)
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setLoading(false);
+      return;
+    }
+
     const startTime = Date.now();
     const duration = 4500; // 4.5s mandatory display duration
+    let delayTimer: ReturnType<typeof setTimeout> | undefined;
+    let fadeTimer: ReturnType<typeof setTimeout> | undefined;
 
     const updateInterval = setInterval(() => {
       const elapsed = Date.now() - startTime;
       const pct = Math.min(100, Math.round((elapsed / duration) * 100));
       setProgress(pct);
 
-      if (pct < 25) {
-        setStatusText("INITIALIZING WORKSTATION...");
-      } else if (pct < 55) {
-        setStatusText("LOADING SYSTEMS & ML MODELS...");
-      } else if (pct < 85) {
-        setStatusText("MOUNTING DIAGNOSTICS...");
-      } else if (pct < 100) {
-        setStatusText("CONFIGURING INTERFACE...");
-      } else {
-        setStatusText("WORKSTATION READY");
+      if (pct >= 100) {
         clearInterval(updateInterval);
-        setTimeout(() => {
-          finishLoading();
+        delayTimer = setTimeout(() => {
+          setIsFading(true);
+          fadeTimer = setTimeout(() => {
+            setLoading(false);
+          }, 500);
         }, 300);
       }
     }, 25);
 
-    return () => clearInterval(updateInterval);
-  }, [finishLoading]);
+    return () => {
+      clearInterval(updateInterval);
+      if (delayTimer) clearTimeout(delayTimer);
+      if (fadeTimer) clearTimeout(fadeTimer);
+    };
+  }, []);
 
   if (!loading) return null;
+
+  const statusText = getStatusText(progress);
 
   return (
     <aside
@@ -96,9 +93,9 @@ export default function GastlyLoadingScreen({ onComplete }: GastlyLoadingScreenP
           </div>
 
           {/* Segmented Retro Progress Bar */}
-          <div className="h-2 w-full bg-[#b29de0] rounded-xs p-0.5 border border-[#8f77c4] overflow-hidden">
+          <div className="h-2 w-full bg-[#b29de0] rounded-sm p-0.5 border border-[#8f77c4] overflow-hidden">
             <div
-              className="h-full bg-[#2e2154] rounded-xs transition-all duration-75 ease-out"
+              className="h-full bg-[#2e2154] rounded-sm transition-all duration-75 ease-out"
               style={{ width: `${progress}%` }}
             />
           </div>

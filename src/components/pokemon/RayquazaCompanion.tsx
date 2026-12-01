@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import Image from "next/image";
 import { Volume2, VolumeX, Sparkles, Eye, EyeOff, Wind, Footprints, Compass } from "lucide-react";
+import { playSound, stopSound } from "@/lib/client";
 
 type MovementMode = "flying" | "crawling" | "auto";
 type SpriteId = "pixel" | "crawl" | "3d" | "shiny";
@@ -12,6 +13,7 @@ interface SpriteConfig {
   width: number;
   height: number;
   label: string;
+  shortLabel: string;
   naturalFacing: "left" | "right"; // Direction sprite faces in original GIF
 }
 
@@ -21,6 +23,7 @@ const SPRITE_CONFIGS: Record<SpriteId, SpriteConfig> = {
     width: 110,
     height: 98,
     label: "Gen 5 Pixel",
+    shortLabel: "Pixel",
     naturalFacing: "left",
   },
   crawl: {
@@ -28,6 +31,7 @@ const SPRITE_CONFIGS: Record<SpriteId, SpriteConfig> = {
     width: 90,
     height: 130,
     label: "PMD Crawl",
+    shortLabel: "Slither",
     naturalFacing: "right",
   },
   "3d": {
@@ -35,6 +39,7 @@ const SPRITE_CONFIGS: Record<SpriteId, SpriteConfig> = {
     width: 140,
     height: 150,
     label: "3D Flight",
+    shortLabel: "3D",
     naturalFacing: "left",
   },
   shiny: {
@@ -42,9 +47,21 @@ const SPRITE_CONFIGS: Record<SpriteId, SpriteConfig> = {
     width: 140,
     height: 150,
     label: "Shiny Black",
+    shortLabel: "Shiny",
     naturalFacing: "left",
   },
 };
+
+const MOVEMENT_MODES: {
+  id: MovementMode;
+  label: string;
+  title: string;
+  Icon: typeof Wind;
+}[] = [
+  { id: "flying", label: "Fly", title: "Flying Mode: Soar through the sky", Icon: Wind },
+  { id: "crawling", label: "Crawl", title: "Crawling Mode: Slither along the ground/screen", Icon: Footprints },
+  { id: "auto", label: "Auto", title: "Auto Mode: Fly in the air, crawl near the bottom", Icon: Compass },
+];
 
 interface Particle {
   x: number;
@@ -70,54 +87,84 @@ export default function RayquazaCompanion() {
   // Position & physics refs (60fps animation without React re-renders)
   const posRef = useRef({ x: 200, y: 300 });
   const targetRef = useRef({ x: 200, y: 300 });
-  const velocityRef = useRef({ vx: 0, vy: 0 });
   const facingRightRef = useRef(false);
   const tiltRef = useRef(0);
-  const isMovingRef = useRef(false);
   const currentModeRef = useRef<"flying" | "crawling">("flying");
+  const movementModeRef = useRef<MovementMode>(movementMode);
+  const spriteIdRef = useRef<SpriteId>(spriteId);
+  const soundEnabledRef = useRef(soundEnabled);
+  const isSpinningRef = useRef(isSpinning);
   const lastMouseTimeRef = useRef(Date.now());
-  const mousePosRef = useRef({ x: 200, y: 300 });
   const rafRef = useRef<number | null>(null);
-  const spriteElRef = useRef<HTMLDivElement | null>(null);
+  const roarTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const spinTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const wheelTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const spriteElRef = useRef<HTMLButtonElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const particlesRef = useRef<Particle[]>([]);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    movementModeRef.current = movementMode;
+  }, [movementMode]);
+
+  useEffect(() => {
+    spriteIdRef.current = spriteId;
+  }, [spriteId]);
+
+  useEffect(() => {
+    soundEnabledRef.current = soundEnabled;
+  }, [soundEnabled]);
+
+  useEffect(() => {
+    isSpinningRef.current = isSpinning;
+  }, [isSpinning]);
 
   // Synchronize currentModeRef with movementMode
   useEffect(() => {
     if (movementMode !== "auto") {
       currentModeRef.current = movementMode;
       setActiveMode(movementMode);
-      // Automatically choose best sprite if user hasn't overridden
-      if (movementMode === "crawling" && spriteId !== "crawl") {
+      // Automatically choose best sprite when mode changes
+      if (movementMode === "crawling" && spriteIdRef.current !== "crawl") {
         setSpriteId("crawl");
-      } else if (movementMode === "flying" && spriteId === "crawl") {
+      } else if (movementMode === "flying" && spriteIdRef.current === "crawl") {
         setSpriteId("pixel");
       }
     }
-  }, [movementMode, spriteId]);
+  }, [movementMode]);
+
+  // Cleanup timers and audio on unmount
+  useEffect(() => {
+    return () => {
+      if (roarTimerRef.current) clearTimeout(roarTimerRef.current);
+      if (spinTimerRef.current) clearTimeout(spinTimerRef.current);
+      if (wheelTimerRef.current) clearTimeout(wheelTimerRef.current);
+      stopSound(audioRef);
+    };
+  }, []);
+
+  // Initialize companion position once on mount
+  useEffect(() => {
+    const initX = window.innerWidth * 0.75;
+    const initY = window.innerHeight * 0.4;
+    posRef.current = { x: initX, y: initY };
+    targetRef.current = { x: initX, y: initY };
+  }, []);
 
   // Play Rayquaza cry audio
   const playCry = useCallback(() => {
-    try {
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current.currentTime = 0;
-      }
-      const cry = new Audio("/sounds/rayquaza_cry.mp3");
-      cry.volume = 0.55;
-      audioRef.current = cry;
-      cry.play().catch(() => { });
-      setIsRoaring(true);
-      setTimeout(() => setIsRoaring(false), 850);
-    } catch {
-      // Audio playback policy fallback
-    }
+    playSound("/sounds/rayquaza_cry.mp3", 0.55, audioRef);
+    setIsRoaring(true);
+    if (roarTimerRef.current) clearTimeout(roarTimerRef.current);
+    roarTimerRef.current = setTimeout(() => setIsRoaring(false), 850);
   }, []);
 
   // Trigger spin/swoop animation (Dragon Dance / Barrel Roll)
   const triggerSpin = useCallback(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     setIsSpinning(true);
+    isSpinningRef.current = true;
     const pos = posRef.current;
     // Spawn burst particles around Rayquaza
     for (let i = 0; i < 18; i++) {
@@ -134,54 +181,47 @@ export default function RayquazaCompanion() {
         size: 3 + Math.random() * 3.5,
       });
     }
-    setTimeout(() => setIsSpinning(false), 650);
+    if (spinTimerRef.current) clearTimeout(spinTimerRef.current);
+    spinTimerRef.current = setTimeout(() => {
+      setIsSpinning(false);
+      isSpinningRef.current = false;
+    }, 650);
   }, []);
 
-  // Setup Event Listeners
+  // Setup Event Listeners (active only while companion is visible)
   useEffect(() => {
-    const initX = typeof window !== "undefined" ? window.innerWidth * 0.75 : 200;
-    const initY = typeof window !== "undefined" ? window.innerHeight * 0.4 : 300;
-    posRef.current = { x: initX, y: initY };
-    targetRef.current = { x: initX, y: initY };
-    mousePosRef.current = { x: initX, y: initY };
+    if (!isVisible) return;
+    const updateTarget = (clientX: number, clientY: number) => {
+      const vh = window.innerHeight;
+      if (currentModeRef.current === "crawling") {
+        // Ground Crawler: Snapped to bottom edge, tracks pointer X
+        targetRef.current = { x: clientX, y: vh - 80 };
+      } else {
+        // Sky Soarer: Flies freely in the air alongside cursor
+        const offsetDirection = clientX > posRef.current.x ? -60 : 60;
+        targetRef.current = {
+          x: clientX + offsetDirection,
+          y: Math.max(70, Math.min(vh - 120, clientY - 30)),
+        };
+      }
+    };
 
     // 1. Mouse Move Listener
     const handleMouseMove = (e: MouseEvent) => {
       lastMouseTimeRef.current = Date.now();
-      mousePosRef.current = { x: e.clientX, y: e.clientY };
-
       const vh = window.innerHeight;
-      const isGroundZone = e.clientY > vh - 130;
 
       // Handle Auto Mode mode-switching
-      if (movementMode === "auto") {
-        const nextMode = isGroundZone ? "crawling" : "flying";
+      if (movementModeRef.current === "auto") {
+        const nextMode = e.clientY > vh - 130 ? "crawling" : "flying";
         if (currentModeRef.current !== nextMode) {
           currentModeRef.current = nextMode;
           setActiveMode(nextMode);
-          if (nextMode === "crawling") {
-            setSpriteId("crawl");
-          } else {
-            setSpriteId("pixel");
-          }
+          setSpriteId(nextMode === "crawling" ? "crawl" : "pixel");
         }
       }
 
-      // Compute targets based on active mode
-      if (currentModeRef.current === "crawling") {
-        // Ground Crawler: Snapped to bottom edge, tracks mouse X
-        targetRef.current = {
-          x: e.clientX,
-          y: vh - 80,
-        };
-      } else {
-        // Sky Soarer: Flies freely in the air alongside cursor
-        const offsetDirection = e.clientX > posRef.current.x ? -60 : 60;
-        targetRef.current = {
-          x: e.clientX + offsetDirection,
-          y: Math.max(70, Math.min(vh - 120, e.clientY - 30)),
-        };
-      }
+      updateTarget(e.clientX, e.clientY);
     };
 
     // 2. Click Listener: Dragon Ascent / Strike
@@ -191,7 +231,7 @@ export default function RayquazaCompanion() {
         return;
       }
       triggerSpin();
-      if (soundEnabled) {
+      if (soundEnabledRef.current) {
         playCry();
       }
     };
@@ -202,21 +242,23 @@ export default function RayquazaCompanion() {
       if (!wheelCooldown) {
         triggerSpin();
         wheelCooldown = true;
-        setTimeout(() => {
+        if (wheelTimerRef.current) clearTimeout(wheelTimerRef.current);
+        wheelTimerRef.current = setTimeout(() => {
           wheelCooldown = false;
         }, 1100);
       }
     };
 
-    // 4. Keyboard Shortcuts: Space, S, D
+    // 4. Keyboard Shortcuts: S, D
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('input, textarea, select, button, a, [contenteditable="true"]')) {
         return;
       }
-      if (e.code === "Space" || e.code === "KeyS" || e.code === "KeyD") {
-        if (e.code === "Space") e.preventDefault();
+      if (e.code === "KeyS" || e.code === "KeyD") {
         triggerSpin();
-        if (soundEnabled) {
+        if (soundEnabledRef.current) {
           playCry();
         }
       }
@@ -227,14 +269,7 @@ export default function RayquazaCompanion() {
       if (e.touches.length > 0) {
         lastMouseTimeRef.current = Date.now();
         const touch = e.touches[0];
-        mousePosRef.current = { x: touch.clientX, y: touch.clientY };
-
-        const vh = window.innerHeight;
-        if (currentModeRef.current === "crawling") {
-          targetRef.current = { x: touch.clientX, y: vh - 80 };
-        } else {
-          targetRef.current = { x: touch.clientX, y: touch.clientY - 40 };
-        }
+        updateTarget(touch.clientX, touch.clientY);
       }
     };
 
@@ -250,12 +285,34 @@ export default function RayquazaCompanion() {
       window.removeEventListener("wheel", handleWheel);
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("touchmove", handleTouchMove);
+      if (wheelTimerRef.current) clearTimeout(wheelTimerRef.current);
     };
-  }, [movementMode, triggerSpin, playCry, soundEnabled]);
+  }, [isVisible, triggerSpin, playCry]);
 
   // Main 60fps Animation Loop with Crawling & Flying Physics
   useEffect(() => {
-    if (!isVisible) return;
+    const clearCanvas = () => {
+      const canvas = canvasRef.current;
+      const ctx = canvas?.getContext("2d");
+      if (canvas && ctx) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      particlesRef.current = [];
+    };
+
+    if (!isVisible) {
+      clearCanvas();
+      return;
+    }
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (spriteElRef.current) {
+        spriteElRef.current.style.transform = `translate3d(${posRef.current.x}px, ${posRef.current.y}px, 0)`;
+      }
+      return () => {
+        clearCanvas();
+      };
+    }
 
     let time = 0;
     let particleCounter = 0;
@@ -264,8 +321,8 @@ export default function RayquazaCompanion() {
       time += 0.035;
       const now = Date.now();
       const isIdle = now - lastMouseTimeRef.current > 3600;
-      const vh = typeof window !== "undefined" ? window.innerHeight : 800;
-      const vw = typeof window !== "undefined" ? window.innerWidth : 1200;
+      const vh = window.innerHeight;
+      const vw = window.innerWidth;
       const mode = currentModeRef.current;
 
       // 1. Idle Behavior
@@ -303,12 +360,11 @@ export default function RayquazaCompanion() {
       }
 
       // Velocity interpolation (smooth acceleration and drag)
-      let lerpSpeed = mode === "crawling" ? 0.05 : dist > 250 ? 0.048 : 0.035;
+      const lerpSpeed = mode === "crawling" ? 0.05 : dist > 250 ? 0.048 : 0.035;
       current.x += dx * lerpSpeed;
       current.y += dy * lerpSpeed;
 
-      velocityRef.current = { vx: dx * lerpSpeed, vy: dy * lerpSpeed };
-      isMovingRef.current = dist > (mode === "crawling" ? 25 : 35);
+      const isMoving = dist > (mode === "crawling" ? 25 : 35);
 
       // 3. Movement Animation Nuances: Flying vs Crawling
       let displayY = current.y;
@@ -317,40 +373,38 @@ export default function RayquazaCompanion() {
       if (mode === "flying") {
         // FLYING MOVEMENT:
         // Undulating serpentine flight sine-wave (dragon slithering through the sky)
-        const wave = Math.sin(time * 5.2) * (isMovingRef.current ? 12 : 6);
+        const wave = Math.sin(time * 5.2) * (isMoving ? 12 : 6);
         displayY += wave;
 
         // Banking Angle: tilts into curves and dives/ascends
         const flightPitch = Math.max(-22, Math.min(22, (dy / 8) * (facingRightRef.current ? 1 : -1)));
         tiltRef.current += (flightPitch - tiltRef.current) * 0.12;
-        rotation = isSpinning ? (facingRightRef.current ? 360 : -360) : tiltRef.current;
+        rotation = isSpinningRef.current ? (facingRightRef.current ? 360 : -360) : tiltRef.current;
       } else {
         // CRAWLING MOVEMENT:
         // Slithering crawl along the ground: slight horizontal sine ripple
-        const crawlRipple = Math.sin(time * 6.5) * (isMovingRef.current ? 3 : 1);
+        const crawlRipple = Math.sin(time * 6.5) * (isMoving ? 3 : 1);
         displayY += crawlRipple;
         // Keep grounded, 0 flight tilt
         tiltRef.current += (0 - tiltRef.current) * 0.2;
-        rotation = isSpinning ? (facingRightRef.current ? 360 : -360) : 0;
+        rotation = isSpinningRef.current ? (facingRightRef.current ? 360 : -360) : 0;
       }
 
       // 4. Render to Sprite via GPU Transform (0 layout reflow)
       if (spriteElRef.current) {
-        const config = SPRITE_CONFIGS[spriteId];
+        const config = SPRITE_CONFIGS[spriteIdRef.current];
         // Correct horizontal flip taking into account original sprite facing
-        let scaleX = 1;
-        if (config.naturalFacing === "left") {
-          scaleX = facingRightRef.current ? -1 : 1;
-        } else {
-          scaleX = facingRightRef.current ? 1 : -1;
-        }
+        const scaleX =
+          config.naturalFacing === "left"
+            ? facingRightRef.current ? -1 : 1
+            : facingRightRef.current ? 1 : -1;
 
         spriteElRef.current.style.transform = `translate3d(${current.x}px, ${displayY}px, 0) scaleX(${scaleX}) rotate(${rotation}deg)`;
       }
 
       // 5. Particle Trail (Dragon energy in sky or dust motes on ground)
       particleCounter++;
-      if (particleCounter % (isMovingRef.current ? 3 : 7) === 0) {
+      if (particleCounter % (isMoving ? 3 : 7) === 0) {
         const isGround = mode === "crawling";
         particlesRef.current.push({
           x: current.x + (facingRightRef.current ? -30 : 30) + (Math.random() * 10 - 5),
@@ -401,8 +455,9 @@ export default function RayquazaCompanion() {
     rafRef.current = requestAnimationFrame(animate);
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      clearCanvas();
     };
-  }, [isVisible, isSpinning, spriteId]);
+  }, [isVisible]);
 
   // Sync canvas size
   useEffect(() => {
@@ -424,20 +479,23 @@ export default function RayquazaCompanion() {
       {/* 1. Fullscreen Particle Canvas */}
       <canvas
         ref={canvasRef}
+        aria-hidden="true"
         className="fixed inset-0 pointer-events-none z-30 select-none"
         style={{ width: "100vw", height: "100vh" }}
       />
 
       {/* 2. Rayquaza Interactive Screen Companion */}
       {isVisible && (
-        <div
+        <button
+          type="button"
           ref={spriteElRef}
           onClick={() => {
             triggerSpin();
             playCry();
           }}
-          className="fixed top-0 left-0 z-40 -ml-14 -mt-14 pointer-events-auto cursor-pointer select-none group touch-none"
-          title={`${activeMode === "flying" ? "Flying" : "Crawling"} Rayquaza &middot; Click for Dragon Ascent`}
+          aria-label="Rayquaza companion, activate Dragon Ascent"
+          className="fixed top-0 left-0 z-40 -ml-14 -mt-14 pointer-events-auto cursor-pointer select-none group touch-none companion-interactive bg-transparent border-0 p-0"
+          title={`${activeMode === "flying" ? "Flying" : "Crawling"} Rayquaza · Click for Dragon Ascent`}
           style={{
             transition: isSpinning ? "transform 0.65s cubic-bezier(0.4, 0, 0.2, 1)" : "none",
             willChange: "transform",
@@ -445,16 +503,16 @@ export default function RayquazaCompanion() {
         >
           {/* Dragon Roar / Ascent Pulse Aura */}
           {isRoaring && (
-            <div className="absolute inset-0 -m-7 rounded-full border-2 border-emerald-400 animate-ping pointer-events-none opacity-80" />
+            <span className="absolute inset-0 -m-7 rounded-full border-2 border-emerald-400 animate-ping pointer-events-none opacity-80" />
           )}
 
           {/* Ground Slither Shadow when Crawling */}
           {activeMode === "crawling" && (
-            <div className="absolute bottom-2 left-1/2 -translate-x-1/2 w-24 h-3 bg-black/15 rounded-full blur-xs pointer-events-none" />
+            <span className="absolute bottom-2 left-1/2 -translate-x-1/2 w-24 h-3 bg-black/15 rounded-full blur-[2px] pointer-events-none" />
           )}
 
           {/* Sprite Frame */}
-          <div className="relative w-28 h-28 flex items-center justify-center filter drop-shadow-[0_4px_12px_rgba(5,150,105,0.3)] transition-transform duration-200 group-hover:scale-110">
+          <span className="relative w-28 h-28 flex items-center justify-center filter drop-shadow-[0_4px_12px_rgba(5,150,105,0.3)] transition-transform duration-200 group-hover:scale-110">
             <Image
               src={currentConfig.src}
               alt="Rayquaza Companion"
@@ -466,68 +524,49 @@ export default function RayquazaCompanion() {
                 imageRendering: spriteId === "pixel" || spriteId === "crawl" ? "pixelated" : "auto",
               }}
             />
-          </div>
-        </div>
+          </span>
+        </button>
       )}
 
       {/* 3. Floating Companion Dock with Movement & Style Controls */}
       <div className="fixed bottom-4 right-4 z-40 flex items-center gap-2 companion-interactive">
         {showControls && (
-          <div className="flex flex-wrap items-center gap-2 p-2 rounded-2xl sm:rounded-full bg-white/95 border border-zinc-200 shadow-xl backdrop-blur-md transition-all duration-300 animate-in fade-in slide-in-from-right-3 max-w-[90vw]">
+          <div className="flex flex-wrap items-center gap-2 p-2 rounded-2xl sm:rounded-full bg-white/95 border border-zinc-200 shadow-xl backdrop-blur-md transition-all duration-300 max-w-[90vw]">
             {/* Movement Mode Selector: Flying / Crawling / Auto */}
             <div className="flex items-center gap-1 bg-zinc-100 p-0.5 rounded-full border border-zinc-200/80">
-              <button
-                type="button"
-                onClick={() => setMovementMode("flying")}
-                className={`inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-mono rounded-full font-semibold transition-all ${movementMode === "flying"
-                    ? "bg-emerald-600 text-white shadow-xs"
-                    : "text-zinc-600 hover:text-zinc-950 hover:bg-zinc-200/60"
+              {MOVEMENT_MODES.map(({ id, label, title, Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setMovementMode(id)}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-mono rounded-full font-semibold transition-all ${
+                    movementMode === id
+                      ? "bg-emerald-600 text-white shadow-sm"
+                      : "text-zinc-600 hover:text-zinc-950 hover:bg-zinc-200/60"
                   }`}
-                title="Flying Mode: Soar through the sky"
-              >
-                <Wind className="w-3 h-3" />
-                <span>Fly</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setMovementMode("crawling")}
-                className={`inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-mono rounded-full font-semibold transition-all ${movementMode === "crawling"
-                    ? "bg-emerald-600 text-white shadow-xs"
-                    : "text-zinc-600 hover:text-zinc-950 hover:bg-zinc-200/60"
-                  }`}
-                title="Crawling Mode: Slither along the ground/screen"
-              >
-                <Footprints className="w-3 h-3" />
-                <span>Crawl</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setMovementMode("auto")}
-                className={`inline-flex items-center gap-1 px-2 py-1 text-[11px] font-mono rounded-full font-semibold transition-all ${movementMode === "auto"
-                    ? "bg-emerald-600 text-white shadow-xs"
-                    : "text-zinc-600 hover:text-zinc-950 hover:bg-zinc-200/60"
-                  }`}
-                title="Auto Mode: Fly in the air, crawl near the bottom"
-              >
-                <Compass className="w-3 h-3" />
-                <span>Auto</span>
-              </button>
+                  title={title}
+                >
+                  <Icon className="w-3 h-3" aria-hidden="true" />
+                  <span>{label}</span>
+                </button>
+              ))}
             </div>
 
             {/* Sprite Switcher */}
             <div className="hidden sm:flex items-center gap-1">
-              {(["pixel", "crawl", "3d", "shiny"] as SpriteId[]).map((id) => (
+              {(Object.keys(SPRITE_CONFIGS) as SpriteId[]).map((id) => (
                 <button
                   key={id}
                   type="button"
                   onClick={() => setSpriteId(id)}
-                  className={`px-2 py-1 text-[10px] font-mono rounded-md font-semibold transition-all ${spriteId === id
-                      ? "bg-zinc-900 text-white shadow-xs"
+                  className={`px-2 py-1 text-[10px] font-mono rounded-md font-semibold transition-all ${
+                    spriteId === id
+                      ? "bg-zinc-900 text-white shadow-sm"
                       : "text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100"
-                    }`}
+                  }`}
                   title={`Select ${SPRITE_CONFIGS[id].label}`}
                 >
-                  {id === "pixel" ? "Pixel" : id === "crawl" ? "Slither" : id === "3d" ? "3D" : "Shiny"}
+                  {SPRITE_CONFIGS[id].shortLabel}
                 </button>
               ))}
             </div>
@@ -540,13 +579,15 @@ export default function RayquazaCompanion() {
                 setSoundEnabled(next);
                 if (next) playCry();
               }}
-              className={`p-1.5 rounded-full transition-all ${soundEnabled
+              className={`p-1.5 rounded-full transition-all ${
+                soundEnabled
                   ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200"
                   : "text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100"
-                }`}
+              }`}
               title={soundEnabled ? "Mute Rayquaza Cry" : "Enable Rayquaza Cry on click"}
+              aria-label={soundEnabled ? "Mute Rayquaza cry" : "Enable Rayquaza cry"}
             >
-              {soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+              {soundEnabled ? <Volume2 className="w-3.5 h-3.5" aria-hidden="true" /> : <VolumeX className="w-3.5 h-3.5" aria-hidden="true" />}
             </button>
 
             {/* Hide/Show Toggle */}
@@ -555,8 +596,9 @@ export default function RayquazaCompanion() {
               onClick={() => setIsVisible(!isVisible)}
               className="p-1.5 rounded-full text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 transition-all"
               title={isVisible ? "Hide Rayquaza" : "Show Rayquaza"}
+              aria-label={isVisible ? "Hide Rayquaza" : "Show Rayquaza"}
             >
-              {isVisible ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+              {isVisible ? <EyeOff className="w-3.5 h-3.5" aria-hidden="true" /> : <Eye className="w-3.5 h-3.5" aria-hidden="true" />}
             </button>
           </div>
         )}
@@ -565,6 +607,8 @@ export default function RayquazaCompanion() {
         <button
           type="button"
           onClick={() => setShowControls(!showControls)}
+          aria-expanded={showControls}
+          aria-label="Toggle Rayquaza controls"
           className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/95 hover:bg-white border border-zinc-200 shadow-sm hover:shadow-md text-xs font-mono font-medium text-zinc-800 transition-all hover:border-emerald-500/60 cursor-pointer"
           title="Toggle Rayquaza Movement & Settings"
         >

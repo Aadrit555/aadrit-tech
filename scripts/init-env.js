@@ -21,10 +21,6 @@ if (!fs.existsSync(envPath)) {
 SESSION_SECRET=${sessionSecret}
 ADMIN_PASSWORD_HASH=${storedSaltAndHash}
 ${testPasswordLine}ALLOWED_ORIGIN=http://localhost:3000
-SITE_URL=http://localhost:3000
-RATE_LIMIT_WINDOW_MS=60000
-RATE_LIMIT_MAX_REQUESTS=10
-NODE_ENV=development
 `;
 
   fs.writeFileSync(envPath, envContent, { mode: 0o600, encoding: "utf-8" });

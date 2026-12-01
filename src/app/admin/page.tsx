@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { Shield, LogOut, Mail, Clock, RefreshCw, Terminal, AlertTriangle } from "lucide-react";
+import { LogOut, Mail, Clock, RefreshCw, Terminal, AlertTriangle } from "lucide-react";
 
 interface ContactMessage {
   id: string;

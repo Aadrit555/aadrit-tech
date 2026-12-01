@@ -1,5 +1,3 @@
-"use client";
-
 import Image from "next/image";
 import { leadershipRoles } from "@/data/portfolio";
 import { ExternalLink } from "lucide-react";
@@ -25,7 +23,7 @@ export default function VolunteeringSection() {
                     href={role.website}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-10 h-10 rounded-lg border border-[var(--border)] bg-zinc-900/10 dark:bg-zinc-800/40 p-1 flex items-center justify-center overflow-hidden flex-shrink-0 hover:border-emerald-500 transition-colors"
+                    className="w-10 h-10 rounded-lg border border-[var(--border)] bg-zinc-900/10 p-1 flex items-center justify-center overflow-hidden flex-shrink-0 hover:border-emerald-500 transition-colors"
                   >
                     <Image
                       src={role.logoUrl}

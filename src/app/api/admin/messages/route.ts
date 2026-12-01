@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { verifySessionToken } from "@/lib/security";
-import { getMessages, getRecentAuditLogs, getStorageMode } from "@/lib/storage";
+import { getMessages, getRecentAuditLogs } from "@/lib/storage";
 
 export async function GET() {
   try {
@@ -26,15 +26,8 @@ export async function GET() {
 
     return NextResponse.json({
       success: true,
-      storageMode: getStorageMode(),
       messages,
       auditLogs,
-      stats: {
-        totalMessages: messages.length,
-        storageMode: getStorageMode(),
-        lastAuditCount: auditLogs.length,
-        uptime: Math.floor(process.uptime()),
-      },
     });
   } catch {
     return NextResponse.json({ error: "Failed to retrieve administrative records" }, { status: 500 });

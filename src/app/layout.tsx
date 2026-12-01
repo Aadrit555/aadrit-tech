@@ -4,7 +4,8 @@ import "./globals.css";
 import PokemonBackground from "@/components/pokemon/PokemonBackground";
 import GastlyLoadingScreen from "@/components/pokemon/GastlyLoadingScreen";
 import RayquazaCompanion from "@/components/pokemon/RayquazaCompanion";
-import RohanHeader from "@/components/rohan-style/RohanHeader";
+import Header from "@/components/portfolio/Header";
+import { profile } from "@/data/portfolio";
 
 const instrumentSerif = Instrument_Serif({
   weight: "400",
@@ -84,18 +85,15 @@ export const metadata: Metadata = {
 const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
-  name: "Aadrit",
+  name: profile.name,
   url: "https://aadrit.tech",
   image: "https://aadrit.tech/images/aadrit.png",
-  jobTitle: "AI/ML & Systems Developer",
+  jobTitle: profile.role,
   affiliation: {
     "@type": "Organization",
-    name: "SRM University AP",
+    name: profile.university,
   },
-  sameAs: [
-    "https://github.com/Aadrit555",
-    "https://linkedin.com/in/skaoldi-ntlap",
-  ],
+  sameAs: [profile.contact.github, profile.contact.linkedin],
 };
 
 export default function RootLayout({
@@ -111,7 +109,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
         />
       </head>
-      <body className="bg-transparent text-text-primary min-h-screen flex flex-col font-sans selection:bg-[#f9452d]/15 selection:text-zinc-900 antialiased relative">
+      <body className="text-text-primary flex flex-col font-sans relative">
         {/* Skip Navigation Link for WCAG Accessibility */}
         <a
           href="#main-content"
@@ -123,7 +121,7 @@ export default function RootLayout({
         <GastlyLoadingScreen />
         <PokemonBackground />
         <RayquazaCompanion />
-        <RohanHeader />
+        <Header />
 
         {/* Main Content Landmark */}
         <main id="main-content" className="flex-1 relative z-10" tabIndex={-1}>

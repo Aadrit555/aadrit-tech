@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Terminal, ArrowLeft, Home, HelpCircle, AlertCircle } from "lucide-react";
+import { Terminal, Home, HelpCircle } from "lucide-react";
 
 export default function NotFound() {
   return (

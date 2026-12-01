@@ -12,23 +12,20 @@ export interface ContactMessage {
   receivedAt: string;
 }
 
+const LOCAL_DATA_DIR = path.join(process.cwd(), "data");
+
 function resolveDataDir(): string {
-  const localDir = path.join(process.cwd(), "data");
   try {
-    if (!fs.existsSync(localDir)) {
-      fs.mkdirSync(localDir, { recursive: true, mode: 0o700 });
-    }
-    const testFile = path.join(localDir, ".test-write");
+    fs.mkdirSync(LOCAL_DATA_DIR, { recursive: true, mode: 0o700 });
+    const testFile = path.join(LOCAL_DATA_DIR, ".test-write");
     fs.writeFileSync(testFile, "ok");
     fs.unlinkSync(testFile);
-    return localDir;
+    return LOCAL_DATA_DIR;
   } catch {
     // Fallback for read-only / transient serverless environments
     const tmpDir = path.join(os.tmpdir(), "portfolio-data");
     try {
-      if (!fs.existsSync(tmpDir)) {
-        fs.mkdirSync(tmpDir, { recursive: true, mode: 0o700 });
-      }
+      fs.mkdirSync(tmpDir, { recursive: true, mode: 0o700 });
       return tmpDir;
     } catch {
       return os.tmpdir();
@@ -39,15 +36,6 @@ function resolveDataDir(): string {
 const DATA_DIR = resolveDataDir();
 const MESSAGES_FILE = path.join(DATA_DIR, "messages.json");
 const AUDIT_FILE = path.join(DATA_DIR, "audit.log");
-
-export type StorageMode = "filesystem" | "temporary" | "memory";
-
-export function getStorageMode(): StorageMode {
-  const localDir = path.join(process.cwd(), "data");
-  if (DATA_DIR === localDir) return "filesystem";
-  if (DATA_DIR.includes("portfolio-data") || DATA_DIR === os.tmpdir()) return "temporary";
-  return "memory";
-}
 
 // In-memory buffer fallback for transient environments
 const memoryMessages: ContactMessage[] = [];
@@ -114,7 +102,6 @@ export function saveMessage(msg: Omit<ContactMessage, "id" | "receivedAt">): Con
 
 export function getMessages(): ContactMessage[] {
   try {
-    if (!fs.existsSync(MESSAGES_FILE)) return memoryMessages;
     const data = JSON.parse(fs.readFileSync(MESSAGES_FILE, "utf-8"));
     return Array.isArray(data) && data.length > 0 ? data : memoryMessages;
   } catch {
@@ -136,7 +123,6 @@ export function logSecurityEvent(type: string, details: string) {
 
 export function getRecentAuditLogs(limit: number = 50): string[] {
   try {
-    if (!fs.existsSync(AUDIT_FILE)) return memoryAudit.slice(0, limit);
     const content = fs.readFileSync(AUDIT_FILE, "utf-8");
     const lines = content.trim().split("\n").filter(Boolean);
     const combined = [...lines.slice(-limit).reverse(), ...memoryAudit];

@@ -9,11 +9,92 @@ import {
   leadershipRoles,
   securityControls,
 } from "@/data/portfolio";
+import { useCopyFeedback } from "@/lib/client";
 
 interface HistoryEntry {
   command: string;
   output: string[];
 }
+
+const QUICK_COMMANDS = ["whoami", "projects", "skills", "experience", "security", "contact"] as const;
+
+const GASTLY_OUTPUT = [
+  "POKÉDEX ENTRY #0092 // GASTLY",
+  "  Type:        Ghost / Poison",
+  "  Animation:   Clint Hess (Dribbble shot 5891438)",
+  "  Description: Born from gases, anyone would faint if engulfed by its gaseous body.",
+  "  Function:    Official portfolio loading screen sequence.",
+];
+
+const COMMANDS = new Map<string, string[]>([
+  [
+    "help",
+    [
+      "Available commands:",
+      "  whoami       - Display profile information",
+      "  projects     - List selected projects",
+      "  skills       - Display technical focus areas",
+      "  experience   - Display roles and activities",
+      "  security     - Display implemented security controls",
+      "  contact      - Show contact links",
+      "  clear        - Clear console",
+    ],
+  ],
+  [
+    "whoami",
+    [
+      `NAME:     ${profile.name}`,
+      `ROLE:     ${profile.role}`,
+      `SCHOOL:   ${profile.university} (${profile.degree}, ${profile.period})`,
+      `FOCUS:    ${profile.pokedexEntry}`,
+    ],
+  ],
+  [
+    "projects",
+    [
+      "PROJECTS:",
+      ...projects.flatMap((p, idx) => {
+        const lines = [`  ${idx + 1}. ${p.title} - ${p.description}`];
+        if (p.awardBadge) lines.push(`     Recognition: ${p.awardBadge}`);
+        if (p.githubUrl) lines.push(`     Repo: ${p.githubUrl.replace(/^https?:\/\//, "")}`);
+        return lines;
+      }),
+    ],
+  ],
+  [
+    "skills",
+    [
+      "CORE FOCUS AREAS:",
+      ...focusAreas.map((fa) => `  ${(fa.title + ":").padEnd(18)} ${fa.subtitle}`),
+    ],
+  ],
+  [
+    "experience",
+    [
+      "EXPERIENCE & LEADERSHIP:",
+      ...leadershipRoles.flatMap((role) => [
+        `${role.role.toUpperCase()} :: ${role.organization}`,
+        ...role.bullets.map((b) => `  - ${b}`),
+      ]),
+    ],
+  ],
+  [
+    "security",
+    ["IMPLEMENTED SECURITY CONTROLS:", ...securityControls.map((sc) => `  - ${sc}`)],
+  ],
+  [
+    "contact",
+    [
+      "COMMUNICATION CHANNELS:",
+      `  Email:    ${profile.contact.email}`,
+      `  GitHub:   ${profile.contact.github}`,
+      `  LinkedIn: ${profile.contact.linkedin}`,
+    ],
+  ],
+  ["sudo", ["Permission denied."]],
+  ["gastly", GASTLY_OUTPUT],
+  ["loader", GASTLY_OUTPUT],
+]);
 
 export default function TerminalConsole() {
   const [input, setInput] = useState("");
@@ -29,7 +110,7 @@ export default function TerminalConsole() {
   ]);
   const [cmdHistory, setCmdHistory] = useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState<number>(-1);
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useCopyFeedback();
 
   const terminalBodyRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -47,110 +128,15 @@ export default function TerminalConsole() {
     setCmdHistory((prev) => [...prev, cmdText]);
     setHistoryIndex(-1);
 
-    let output: string[] = [];
-
-    switch (cmd) {
-      case "help":
-        output = [
-          "Available commands:",
-          "  whoami       - Display profile information",
-          "  projects     - List selected projects",
-          "  skills       - Display technical focus areas",
-          "  experience   - Display roles and activities",
-          "  security     - Display implemented security controls",
-          "  contact      - Show contact links",
-          "  clear        - Clear console",
-        ];
-        break;
-
-      case "whoami":
-        output = [
-          `NAME:     ${profile.name}`,
-          `ROLE:     ${profile.role}`,
-          `SCHOOL:   ${profile.university} (${profile.degree}, ${profile.period})`,
-          `FOCUS:    ${profile.pokedexEntry}`,
-        ];
-        break;
-
-      case "projects":
-        output = [
-          "PROJECTS:",
-          ...projects.flatMap((p, idx) => {
-            const lines = [
-              `  ${idx + 1}. ${p.title} - ${p.description}`,
-            ];
-            if (p.awardBadge) {
-              lines.push(`     Recognition: ${p.awardBadge}`);
-            }
-            if (p.githubUrl) {
-              lines.push(`     Repo: ${p.githubUrl.replace(/^https?:\/\//, "")}`);
-            }
-            return lines;
-          }),
-        ];
-        break;
-
-      case "skills":
-        output = [
-          "CORE FOCUS AREAS:",
-          ...focusAreas.map((fa) => `  ${(fa.title + ":").padEnd(18)} ${fa.subtitle}`),
-        ];
-        break;
-
-      case "experience":
-        output = [
-          "EXPERIENCE & LEADERSHIP:",
-          ...leadershipRoles.flatMap((role) => [
-            `${role.role.toUpperCase()} :: ${role.organization}`,
-            ...role.bullets.map((b) => `  - ${b}`),
-          ]),
-        ];
-        break;
-
-      case "security":
-        output = [
-          "IMPLEMENTED SECURITY CONTROLS:",
-          ...securityControls.map((sc) => `  - ${sc}`),
-        ];
-        break;
-
-      case "contact":
-        output = [
-          "COMMUNICATION CHANNELS:",
-          `  Email:    ${profile.contact.email}`,
-          `  GitHub:   ${profile.contact.github}`,
-          `  LinkedIn: ${profile.contact.linkedin}`,
-        ];
-        break;
-
-      case "clear":
-        setHistory([]);
-        setInput("");
-        return;
-
-      case "sudo":
-        output = [
-          "Permission denied.",
-        ];
-        break;
-
-      case "gastly":
-      case "loader":
-        output = [
-          "POKÉDEX ENTRY #0092 // GASTLY",
-          "  Type:        Ghost / Poison",
-          "  Animation:   Clint Hess (Dribbble shot 5891438)",
-          "  Description: Born from gases, anyone would faint if engulfed by its gaseous body.",
-          "  Function:    Official portfolio loading screen sequence.",
-        ];
-        break;
-
-      default:
-        output = [
-          `Command not recognized: '${cmd}'. Type 'help' to view supported commands.`,
-        ];
-        break;
+    if (cmd === "clear") {
+      setHistory([]);
+      setInput("");
+      return;
     }
+
+    const output = COMMANDS.get(cmd) ?? [
+      `Command not recognized: '${cmd}'. Type 'help' to view supported commands.`,
+    ];
 
     setHistory((prev) => [...prev, { command: cmdText, output }]);
     setInput("");
@@ -181,12 +167,8 @@ export default function TerminalConsole() {
     const text = history
       .map((h) => `> ${h.command}\n${h.output.join("\n")}`)
       .join("\n\n");
-    navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    void copy(text);
   };
-
-  const quickCommands = ["whoami", "projects", "skills", "experience", "security", "contact"];
 
   return (
     <section id="terminal" className="py-12 md:py-20 bg-transparent relative z-10">
@@ -207,7 +189,7 @@ export default function TerminalConsole() {
           {/* Quick Action Command Buttons */}
           <div className="flex flex-wrap items-center justify-center gap-2">
             <span className="text-[11px] font-mono text-zinc-500 font-medium">Quick run:</span>
-            {quickCommands.map((cmd) => (
+            {QUICK_COMMANDS.map((cmd) => (
               <button
                 key={cmd}
                 onClick={() => executeCommand(cmd)}
@@ -260,16 +242,16 @@ export default function TerminalConsole() {
             role="log"
             aria-live="polite"
             aria-label="Terminal command history and output"
-            className="p-4 sm:p-6 font-mono text-xs text-text-secondary min-h-[300px] max-h-[440px] overflow-y-auto space-y-4"
+            className="p-4 sm:p-6 font-mono text-xs text-zinc-300 min-h-[300px] max-h-[440px] overflow-y-auto space-y-4"
             onClick={() => inputRef.current?.focus()}
           >
             {history.map((entry, idx) => (
               <div key={idx} className="space-y-1.5">
-                <div className="flex items-center gap-2 text-text-primary">
+                <div className="flex items-center gap-2 text-zinc-100">
                   <span className="text-accent-emerald font-semibold">&gt;</span>
                   <span className="font-medium text-zinc-100">{entry.command}</span>
                 </div>
-                <div className="space-y-0.5 text-text-muted pl-4">
+                <div className="space-y-0.5 text-zinc-400 pl-4">
                   {entry.output.map((line, lIdx) => (
                     <div key={lIdx} className="leading-relaxed">
                       {line}
@@ -285,7 +267,7 @@ export default function TerminalConsole() {
                 e.preventDefault();
                 executeCommand(input);
               }}
-              className="flex items-center gap-2 text-text-primary pt-1"
+              className="flex items-center gap-2 text-zinc-100 pt-1"
             >
               <label htmlFor="terminal-command-input" className="sr-only">
                 Terminal command input
@@ -300,11 +282,11 @@ export default function TerminalConsole() {
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="type command (use up/down arrows for history)..."
                 aria-label="Terminal command input"
-                className="flex-1 bg-transparent border-none outline-none text-text-primary font-mono text-xs placeholder:text-zinc-700"
+                className="flex-1 bg-transparent border-none outline-none text-zinc-100 font-mono text-xs placeholder:text-zinc-500"
                 autoComplete="off"
                 spellCheck="false"
               />
-              <button type="submit" aria-label="Execute command" className="text-text-muted hover:text-white">
+              <button type="submit" aria-label="Execute command" className="text-zinc-400 hover:text-white">
                 <CornerDownLeft className="w-3.5 h-3.5" />
               </button>
             </form>

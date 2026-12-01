@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import {
   verifyPassword,
   signSessionToken,
@@ -9,12 +9,50 @@ import {
 import { checkRateLimit } from "@/lib/rate-limiter";
 import { logSecurityEvent, maskIp } from "@/lib/storage";
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   try {
     const ip = getClientIp(request);
     const masked = maskIp(ip);
 
-    // 1. Brute-Force Rate Limiting (5 failed attempts per 15 minutes)
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json({ error: "Invalid JSON format" }, { status: 400 });
+    }
+
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ error: "Invalid request payload" }, { status: 400 });
+    }
+
+    const { action, password } = body as { action?: unknown; password?: unknown };
+    const sessionSecret = process.env.SESSION_SECRET;
+
+    // Logout action with cryptographic revocation (separate rate limit quota)
+    if (action === "logout") {
+      const logoutRateCheck = checkRateLimit(`logout:${ip}`, 10, 60 * 1000);
+      if (!logoutRateCheck.allowed) {
+        return NextResponse.json(
+          { error: "Too many logout attempts. Please try again shortly." },
+          { status: 429 }
+        );
+      }
+
+      const token = request.cookies.get("session_token")?.value;
+      if (token && sessionSecret) {
+        const verification = verifySessionToken(token, sessionSecret);
+        if (verification.valid && verification.data?.jti) {
+          revokeSessionToken(verification.data.jti, verification.data.exp);
+          logSecurityEvent("ADMIN_LOGOUT", `Admin logged out from ${masked}`);
+        }
+      }
+
+      const response = NextResponse.json({ success: true, message: "Logged out successfully" });
+      response.cookies.delete("session_token");
+      return response;
+    }
+
+    // Brute-Force Rate Limiting for login (5 attempts per 15 minutes)
     const rateCheck = checkRateLimit(`login:${ip}`, 5, 15 * 60 * 1000);
     if (!rateCheck.allowed) {
       logSecurityEvent("RATE_LIMIT_LOGIN", `Client ${masked} locked out due to excessive attempts`);
@@ -22,34 +60,6 @@ export async function POST(request: Request) {
         { error: "Too many authentication attempts. Please try again after 15 minutes." },
         { status: 429 }
       );
-    }
-
-    let body: any;
-    try {
-      body = await request.json();
-    } catch {
-      return NextResponse.json({ error: "Invalid JSON format" }, { status: 400 });
-    }
-
-    const { action, password } = body;
-    const sessionSecret = process.env.SESSION_SECRET;
-
-    // Logout action with cryptographic revocation
-    if (action === "logout") {
-      const cookieHeader = request.headers.get("cookie") || "";
-      const match = cookieHeader.match(/session_token=([^;]+)/);
-      if (match && sessionSecret) {
-        const token = match[1];
-        const verification = verifySessionToken(token, sessionSecret);
-        if (verification.valid && verification.data?.jti) {
-          revokeSessionToken(verification.data.jti, verification.data.exp);
-        }
-      }
-
-      logSecurityEvent("ADMIN_LOGOUT", `Admin logged out from ${masked}`);
-      const response = NextResponse.json({ success: true, message: "Logged out successfully" });
-      response.cookies.delete("session_token");
-      return response;
     }
 
     // Login action

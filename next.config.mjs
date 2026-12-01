@@ -39,9 +39,9 @@ const nextConfig = {
               // 'unsafe-inline' is retained for Next.js script hydration bootstrap; 'unsafe-eval' is strictly eliminated
               "script-src 'self' 'unsafe-inline'",
               "style-src 'self' 'unsafe-inline'",
-              "img-src 'self' blob: data: https://avatars.githubusercontent.com https://raw.githubusercontent.com",
+              "img-src 'self' blob: data: https://avatars.githubusercontent.com https://raw.githubusercontent.com https://ghchart.rshah.org",
               "font-src 'self' data:",
-              "connect-src 'self'",
+              "connect-src 'self' https://api.github.com",
               "media-src 'self' blob: data:",
               "frame-ancestors 'none'",
               "object-src 'none'",

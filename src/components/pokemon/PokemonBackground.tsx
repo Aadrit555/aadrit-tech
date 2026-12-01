@@ -49,9 +49,9 @@ export default function PokemonBackground() {
 
       {/* 2. Subtle Ambient Emerald Ozone Motes */}
       <div className="absolute inset-0 z-[2] pointer-events-none opacity-60">
-        <div className="absolute top-1/4 left-1/4 w-1.5 h-1.5 bg-emerald-400 animate-ping duration-1000" />
-        <div className="absolute top-1/3 right-1/4 w-1 h-1 bg-amber-300 animate-pulse duration-700" />
-        <div className="absolute top-2/3 left-1/3 w-1.5 h-1.5 bg-sky-300 animate-ping duration-1000" />
+        <div className="absolute top-1/4 left-1/4 w-1.5 h-1.5 bg-emerald-400 animate-ping" />
+        <div className="absolute top-1/3 right-1/4 w-1 h-1 bg-amber-300 animate-pulse" />
+        <div className="absolute top-2/3 left-1/3 w-1.5 h-1.5 bg-sky-300 animate-ping" />
       </div>
     </div>
   );

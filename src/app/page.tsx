@@ -1,19 +1,20 @@
-import RohanHero from "@/components/rohan-style/RohanHero";
-import ProjectsTable from "@/components/rohan-style/ProjectsTable";
-import GithubActivity from "@/components/rohan-style/GithubActivity";
-import AchievementsCarousel from "@/components/rohan-style/AchievementsCarousel";
-import SkillsBento from "@/components/rohan-style/SkillsBento";
-import VolunteeringSection from "@/components/rohan-style/VolunteeringSection";
-import TimelineSection from "@/components/rohan-style/TimelineSection";
-import ContactSegmentedBar from "@/components/rohan-style/ContactSegmentedBar";
-import ServicesSection from "@/components/rohan-style/ServicesSection";
+import Hero from "@/components/portfolio/Hero";
+import ProjectsTable from "@/components/portfolio/ProjectsTable";
+import GithubActivity from "@/components/portfolio/GithubActivity";
+import AchievementsCarousel from "@/components/portfolio/AchievementsCarousel";
+import SkillsBento from "@/components/portfolio/SkillsBento";
+import VolunteeringSection from "@/components/portfolio/VolunteeringSection";
+import TimelineSection from "@/components/portfolio/TimelineSection";
+import ContactSegmentedBar from "@/components/portfolio/ContactSegmentedBar";
+import ServicesSection from "@/components/portfolio/ServicesSection";
 import TerminalConsole from "@/components/TerminalConsole";
+import { profile } from "@/data/portfolio";
 
 export default function Home() {
   return (
     <div className="space-y-0 pb-16">
       {/* 1. Hero Section with rotated status badge and cycling roles */}
-      <RohanHero />
+      <Hero />
 
       {/* 2. Projects Table with / DATE, / NAME, / TYPE index */}
       <ProjectsTable />
@@ -40,7 +41,7 @@ export default function Home() {
       <ServicesSection />
 
       {/* 10. Interactive Terminal Console */}
-      <div id="terminal" className="pt-8">
+      <div className="pt-8">
         <TerminalConsole />
       </div>
 
@@ -51,7 +52,7 @@ export default function Home() {
           <p>Aadrit &copy; {new Date().getFullYear()} &middot; Systems &amp; Machine Learning</p>
           <div className="flex items-center gap-4">
             <a
-              href="https://github.com/Aadrit555"
+              href={profile.contact.github}
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-[var(--foreground)] transition-colors"
@@ -59,7 +60,7 @@ export default function Home() {
               GitHub
             </a>
             <a
-              href="https://www.linkedin.com/in/skaoldi-ntlap"
+              href={profile.contact.linkedin}
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-[var(--foreground)] transition-colors"
@@ -67,7 +68,7 @@ export default function Home() {
               LinkedIn
             </a>
             <a
-              href="mailto:aadrit.yks@gmail.com"
+              href={`mailto:${profile.contact.email}`}
               className="hover:text-[var(--foreground)] transition-colors"
             >
               Email

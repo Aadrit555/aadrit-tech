@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import { ArrowUpRight, Github, ExternalLink, Zap, Trophy, X } from "lucide-react";
 import { projects, Project } from "@/data/portfolio";
@@ -16,10 +16,21 @@ const PROJECT_DATES: Record<string, string> = {
 export default function ProjectsTable() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
+  useEffect(() => {
+    if (!selectedProject) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSelectedProject(null);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [selectedProject]);
+
   return (
     <section id="projects" className="py-12 sm:py-16 max-w-5xl mx-auto px-4 sm:px-6 relative z-10">
       {/* Section Title */}
-      <h2 className="py-3 sm:py-4 text-3xl sm:text-4xl mb-6 sm:mb-8 lowercase group cursor-pointer flex items-center">
+      <h2 className="py-3 sm:py-4 text-3xl sm:text-4xl mb-6 sm:mb-8 lowercase group flex items-center">
         <span className="group-hover:underline underline-offset-2 font-medium">projects</span>
         <span className="inline-block group-hover:rotate-45 transition-transform duration-200 ml-1 text-emerald-600">
           ↑
@@ -42,60 +53,38 @@ export default function ProjectsTable() {
             const dateStr = PROJECT_DATES[proj.id] || "2024";
 
             return (
-              <div
+              <button
                 key={proj.id}
+                type="button"
                 onClick={() => setSelectedProject(proj)}
-                className="group cursor-pointer py-3.5 sm:py-3 transition-colors duration-200 hover:bg-emerald-500/[0.04]"
+                className="w-full text-left group cursor-pointer py-3.5 sm:py-3 transition-colors duration-200 hover:bg-emerald-500/[0.04] grid grid-cols-[1fr_auto] md:grid-cols-12 gap-x-4 gap-y-1.5 md:gap-4 items-center"
               >
-                {/* Mobile Row View */}
-                <div className="md:hidden flex flex-col gap-1.5">
-                  <div className="flex items-center justify-between">
-                    <div className="font-semibold text-base text-zinc-950 group-hover:text-emerald-700 transition-colors flex items-center gap-2">
-                      <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-zinc-100 border border-zinc-200 text-zinc-800 font-semibold">
-                        {proj.tmNumber}
-                      </span>
-                      <span>{proj.title.split("(")[0].trim()}</span>
-                    </div>
-                    <span className="text-xs group-hover:rotate-45 group-hover:text-emerald-700 transition-all duration-300 font-bold text-zinc-600">
-                      ↑
+                <span className="order-3 md:order-1 md:col-span-3 text-xs text-zinc-600 font-mono font-medium group-hover:text-emerald-700 transition-colors">
+                  {dateStr}
+                </span>
+
+                <span className="order-1 md:order-2 md:col-span-5 font-semibold text-base text-zinc-950 group-hover:text-emerald-700 transition-colors flex flex-wrap items-center gap-2">
+                  <span className="text-xs md:text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-100 border border-zinc-200 text-zinc-800 md:text-zinc-700 font-semibold">
+                    {proj.tmNumber}
+                  </span>
+                  <span>{proj.title}</span>
+                  {proj.awardBadge && (
+                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700 border border-amber-500/30 font-bold">
+                      Award
                     </span>
-                  </div>
+                  )}
+                </span>
 
-                  <div className="flex items-center justify-between text-xs text-zinc-600 font-medium">
-                    <span>{dateStr}</span>
-                    <span className="truncate max-w-[200px]">{proj.category}</span>
-                  </div>
-                </div>
+                <span className="order-4 md:order-3 md:col-span-3 text-xs text-right text-zinc-600 font-medium group-hover:text-zinc-950 transition-colors truncate max-w-[200px] md:max-w-none justify-self-end md:justify-self-auto">
+                  {proj.category}
+                </span>
 
-                {/* Desktop 4-Column Grid */}
-                <div className="hidden md:grid grid-cols-12 gap-4 items-center">
-                  <div className="col-span-3 text-xs text-zinc-600 font-mono font-medium group-hover:text-emerald-700 transition-colors">
-                    {dateStr}
-                  </div>
-
-                  <div className="col-span-5 font-semibold text-base text-zinc-950 group-hover:text-emerald-700 transition-colors flex items-center gap-2">
-                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-100 border border-zinc-200 text-zinc-700 font-semibold">
-                      {proj.tmNumber}
-                    </span>
-                    <span>{proj.title.split("(")[0].trim()}</span>
-                    {proj.awardBadge && (
-                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700 border border-amber-500/30 font-bold">
-                        Award
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="col-span-3 text-xs text-right text-zinc-600 font-medium group-hover:text-zinc-950 transition-colors truncate">
-                    {proj.category}
-                  </div>
-
-                  <div className="col-span-1 text-right text-xs pr-2">
-                    <span className="inline-block group-hover:rotate-45 group-hover:text-emerald-700 transition-all duration-300 text-zinc-500 font-bold">
-                      ↑
-                    </span>
-                  </div>
-                </div>
-              </div>
+                <span className="order-2 md:order-4 md:col-span-1 text-right text-xs md:pr-2 justify-self-end md:justify-self-auto">
+                  <span className="inline-block group-hover:rotate-45 group-hover:text-emerald-700 transition-all duration-300 text-zinc-600 md:text-zinc-500 font-bold">
+                    ↑
+                  </span>
+                </span>
+              </button>
             );
           })}
         </div>
@@ -106,12 +95,13 @@ export default function ProjectsTable() {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150"
+          aria-labelledby="project-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
           onClick={(e) => {
             if (e.target === e.currentTarget) setSelectedProject(null);
           }}
         >
-          <div className="w-full max-w-2xl bg-[var(--background)] border border-[var(--border)] rounded-xl shadow-2xl p-6 sm:p-8 relative max-h-[90vh] overflow-y-auto animate-in zoom-in-95 duration-150 space-y-6">
+          <div className="w-full max-w-2xl bg-[var(--background)] border border-[var(--border)] rounded-xl shadow-2xl p-6 sm:p-8 relative max-h-[90vh] overflow-y-auto space-y-6">
             {/* Header: TM badge, Category, Close Button */}
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-2">
@@ -126,6 +116,7 @@ export default function ProjectsTable() {
               <button
                 type="button"
                 onClick={() => setSelectedProject(null)}
+                aria-label="Close modal"
                 className="p-1 rounded text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5 transition-colors cursor-pointer"
                 title="Close modal"
               >
@@ -135,7 +126,7 @@ export default function ProjectsTable() {
 
             {/* Award Banner if present */}
             {selectedProject.awardBadge && (
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-amber-500/10 border border-amber-500/20 text-xs font-mono text-amber-700 dark:text-amber-300">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-amber-500/10 border border-amber-500/20 text-xs font-mono text-amber-700">
                 <Trophy className="w-3.5 h-3.5 text-amber-500" />
                 <span>{selectedProject.awardBadge}</span>
               </div>
@@ -160,7 +151,7 @@ export default function ProjectsTable() {
 
             {/* Title & Description */}
             <div>
-              <h3 className="text-2xl sm:text-3xl font-semibold text-[var(--foreground)] font-sans mb-2">
+              <h3 id="project-modal-title" className="text-2xl sm:text-3xl font-semibold text-[var(--foreground)] font-sans mb-2">
                 {selectedProject.title}
               </h3>
               <p className="text-sm sm:text-base text-[var(--muted)] leading-relaxed font-sans">

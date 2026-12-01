@@ -19,10 +19,8 @@ export interface Project {
 }
 
 export interface FocusArea {
-  id: string;
   title: string;
   subtitle: string;
-  description: string;
 }
 
 export interface LeadershipRole {
@@ -32,18 +30,9 @@ export interface LeadershipRole {
   period: string;
   website: string;
   logoUrl: string;
-  actionText: string;
   description: string;
   bullets: string[];
   tags: string[];
-}
-
-export interface HonorItem {
-  category: string;
-  title: string;
-  role: string;
-  period: string;
-  description: string;
 }
 
 export const profile = {
@@ -52,50 +41,31 @@ export const profile = {
   university: "SRM University AP",
   degree: "B.Tech in Computer Science & Engineering",
   period: "2025–2029",
-  location: "Lucknow, India",
-  homeLocation: "Based in Lucknow, India",
-  dexNumber: "0384",
-  region: "Hoenn",
   pokedexEntry:
     "Computer Science undergraduate at SRM University AP building lightweight machine learning systems in Python and systems software in C.",
-  bio: [
-    "I am a Computer Science student at SRM University AP, a member at Next Tech Lab (ntlap), and co-lead at FOSS SRMAP.",
-    "I work with C for microcontrollers and embedded systems, and Python for lightweight machine learning models designed to run on standard hardware.",
-    "Recipient of the national MANAK Inspire Award (2024) by DST and developer of Hemlock at FOSS United JUST A HACKATHON (2025).",
-  ],
   contact: {
     email: "aadrit.yks@gmail.com",
     github: "https://github.com/Aadrit555",
-    githubHandle: "github.com/Aadrit555",
     linkedin: "https://www.linkedin.com/in/skaoldi-ntlap",
-    linkedinHandle: "in/skaoldi-ntlap",
   },
 };
 
 export const focusAreas: FocusArea[] = [
   {
-    id: "systems",
     title: "Systems",
     subtitle: "C · Embedded · Low-level",
-    description: "Low-level C systems code for image processing, cryptographic verification, and embedded work.",
   },
   {
-    id: "ml",
     title: "Machine Learning",
     subtitle: "Python · NLP · Attention Policies",
-    description: "Character-level policy and intent models in PyTorch that run locally on standard CPU hardware.",
   },
   {
-    id: "security",
     title: "Security & Integrity",
     subtitle: "ECDSA · Perceptual Hash · Provenance",
-    description: "Cryptographic verification, perceptual hashing, and tamper detection algorithms.",
   },
   {
-    id: "oss",
     title: "Open Source",
     subtitle: "FOSS SRMAP · Next Tech Lab",
-    description: "Campus workshops, developer sprints, and open-source contribution.",
   },
 ];
 
@@ -212,7 +182,6 @@ export const leadershipRoles: LeadershipRole[] = [
     period: "Nov 2025 - Present",
     website: "https://www.ntlap.in",
     logoUrl: "/images/ntl.png",
-    actionText: "Visit website",
     description:
       "Student-led technology lab at SRM University AP working on practical machine learning and systems engineering.",
     bullets: [
@@ -229,7 +198,6 @@ export const leadershipRoles: LeadershipRole[] = [
     period: "2026 - Present",
     website: "https://fossunited.org",
     logoUrl: "/images/foss.png",
-    actionText: "Visit website",
     description:
       "Student open-source chapter at SRM University AP affiliated with the FOSS United Foundation.",
     bullets: [
@@ -238,33 +206,6 @@ export const leadershipRoles: LeadershipRole[] = [
       "Organizing local hackathons and student tech events.",
     ],
     tags: ["CO-LEAD", "FOSS SRMAP", "OPEN SOURCE", "COMMUNITY"],
-  },
-];
-
-export const academicAndHonors: HonorItem[] = [
-  {
-    category: "Education",
-    title: "SRM University AP",
-    role: "B.Tech in Computer Science & Engineering",
-    period: "2025 - 2029",
-    description:
-      "Studying core computer science: operating systems, data structures, algorithms, and networks.",
-  },
-  {
-    category: "National Honor",
-    title: "MANAK Inspire Award",
-    role: "National Recognition",
-    period: "2024",
-    description:
-      "Awarded by the Department of Science and Technology for innovative applied engineering.",
-  },
-  {
-    category: "Hackathon",
-    title: "JUST A HACKATHON",
-    role: "FOSS United",
-    period: "2025",
-    description:
-      "Presented Hemlock at FOSS United JUST A HACKATHON 2025 for media integrity and tamper detection.",
   },
 ];
 

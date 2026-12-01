@@ -1,20 +1,36 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { Search, Github, Linkedin, Mail } from "lucide-react";
+import { profile } from "@/data/portfolio";
+import { playSound, stopSound } from "@/lib/client";
 import CommandPalette from "./CommandPalette";
 
-export default function RohanHeader() {
+const NAV_LINKS = [
+  { label: "home", href: "/#hero" },
+  { label: "projects", href: "/#projects" },
+  { label: "skills", href: "/#skills" },
+  { label: "timeline", href: "/#timeline" },
+  { label: "services", href: "/#services" },
+  { label: "contact", href: "/#contact" },
+];
+
+export default function Header() {
   const [cmdOpen, setCmdOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
     };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      stopSound(audioRef);
+    };
   }, []);
 
   useEffect(() => {
@@ -29,29 +45,14 @@ export default function RohanHeader() {
   }, []);
 
   const triggerCry = () => {
-    try {
-      const crySound = new Audio("/sounds/rayquaza_cry.mp3");
-      crySound.volume = 0.7;
-      crySound.play().catch(() => { });
-    } catch {
-      // ignore
-    }
+    playSound("/sounds/rayquaza_cry.mp3", 0.7, audioRef);
   };
-
-  const navLinks = [
-    { label: "home", href: "#hero" },
-    { label: "projects", href: "#projects" },
-    { label: "skills", href: "#skills" },
-    { label: "timeline", href: "#timeline" },
-    { label: "services", href: "#services" },
-    { label: "contact", href: "#contact" },
-  ];
 
   return (
     <>
       <header
         className={`fixed top-0 left-0 right-0 z-40 w-full flex justify-center px-4 py-3 backdrop-blur-md border-b transition-all duration-300 overflow-x-hidden ${isScrolled
-            ? "bg-white/80 dark:bg-zinc-950/80 border-[var(--border)] shadow-xs"
+            ? "bg-white/80 border-[var(--border)] shadow-sm"
             : "bg-transparent border-transparent"
           }`}
       >
@@ -60,18 +61,18 @@ export default function RohanHeader() {
           <div className="flex-1 flex items-center">
             {/* Mobile Horizontal Scroll */}
             <div className="md:hidden flex items-center gap-3 overflow-x-auto py-1 text-xs">
-              {navLinks.map((item) => (
-                <a
+              {NAV_LINKS.map((item) => (
+                <Link
                   key={item.label}
                   href={item.href}
                   className="font-medium lowercase transition-colors text-[var(--foreground)] opacity-70 hover:opacity-100 whitespace-nowrap"
                 >
                   {item.label}
-                </a>
+                </Link>
               ))}
             </div>
 
-            {/* Desktop Navigation with Rohan's Arrow-Slide Interaction */}
+            {/* Desktop Navigation */}
             <nav className="hidden md:flex items-center gap-5 lg:gap-7 text-sm font-medium lowercase">
               {/* Subtle Audio Status Indicator */}
               <button
@@ -85,8 +86,8 @@ export default function RohanHeader() {
                 <span className="font-mono text-[11px] text-[var(--muted)]">cue</span>
               </button>
 
-              {navLinks.map((item) => (
-                <a
+              {NAV_LINKS.map((item) => (
+                <Link
                   key={item.label}
                   href={item.href}
                   className="relative group flex items-center text-[var(--foreground)]"
@@ -97,7 +98,7 @@ export default function RohanHeader() {
                   <span className="absolute opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 text-emerald-600 font-bold">
                     →
                   </span>
-                </a>
+                </Link>
               ))}
             </nav>
           </div>
@@ -123,7 +124,7 @@ export default function RohanHeader() {
             {/* Social Icons */}
             <div className="flex items-center gap-2.5 sm:gap-3">
               <a
-                href="https://github.com/Aadrit555"
+                href={profile.contact.github}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="GitHub"
@@ -132,7 +133,7 @@ export default function RohanHeader() {
                 <Github className="w-4 h-4" />
               </a>
               <a
-                href="https://www.linkedin.com/in/skaoldi-ntlap"
+                href={profile.contact.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn"
@@ -141,7 +142,7 @@ export default function RohanHeader() {
                 <Linkedin className="w-4 h-4" />
               </a>
               <a
-                href="mailto:aadrit.yks@gmail.com"
+                href={`mailto:${profile.contact.email}`}
                 aria-label="Email"
                 className="text-[var(--foreground)] hover:text-[#f9452d] transition-colors p-1"
               >

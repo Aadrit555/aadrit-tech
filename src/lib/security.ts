@@ -1,4 +1,12 @@
 import crypto from "crypto";
+import {
+  type EdgeSessionPayload as SessionPayload,
+  DEFAULT_TOKEN_ISSUER,
+  DEFAULT_TOKEN_AUDIENCE,
+} from "./edge-crypto";
+
+export type { SessionPayload };
+export { DEFAULT_TOKEN_ISSUER, DEFAULT_TOKEN_AUDIENCE };
 
 /**
  * Defense-in-depth input normalization.
@@ -70,38 +78,17 @@ export function hashPassword(
 export function verifyPassword(password: string, storedSaltAndHash: string): boolean {
   try {
     const parts = storedSaltAndHash.split(":");
-    if (parts.length === 3) {
-      const [iterStr, salt, originalHash] = parts;
-      const iterations = parseInt(iterStr, 10);
-      if (isNaN(iterations) || iterations < 10000) return false;
-      const testHash = crypto.pbkdf2Sync(password, salt, iterations, 32, "sha256").toString("hex");
-      return timingSafeStringCompare(testHash, originalHash);
-    } else if (parts.length === 2) {
-      // Legacy backward compatibility (100,000 iterations)
-      const [salt, originalHash] = parts;
-      const testHash = crypto.pbkdf2Sync(password, salt, 100000, 32, "sha256").toString("hex");
-      return timingSafeStringCompare(testHash, originalHash);
-    }
-    return false;
+    if (parts.length !== 2 && parts.length !== 3) return false;
+    const iterations = parts.length === 3 ? parseInt(parts[0], 10) : 100000;
+    if (isNaN(iterations) || iterations < 10000) return false;
+    const [salt, originalHash] = parts.length === 3 ? [parts[1], parts[2]] : parts;
+    const testHash = crypto.pbkdf2Sync(password, salt, iterations, 32, "sha256").toString("hex");
+    return timingSafeStringCompare(testHash, originalHash);
   } catch {
     return false;
   }
 }
 
-export interface SessionPayload {
-  sub: string;
-  role: string;
-  iss: string;
-  aud: string;
-  jti: string;
-  alg: string;
-  iat: number;
-  exp: number;
-  [key: string]: any;
-}
-
-export const DEFAULT_TOKEN_ISSUER = "aadrit-portfolio";
-export const DEFAULT_TOKEN_AUDIENCE = "aadrit-portfolio-admin";
 export const DEFAULT_SESSION_TTL_SECONDS = 60 * 60 * 24; // 24 hours
 
 // In-memory revocation set (jti -> expiration timestamp in seconds)
@@ -224,66 +211,6 @@ export function verifySessionToken(
     return { valid: true, data: payload };
   } catch {
     return { valid: false, error: "Verification failed" };
-  }
-}
-
-/**
- * Web Crypto API token verification for Next.js Edge Middleware.
- */
-export async function verifySessionTokenWebCrypto(
-  token: string,
-  secret: string,
-  options: VerifyTokenOptions = {}
-): Promise<{ valid: boolean; data?: SessionPayload; error?: string }> {
-  try {
-    if (!token || typeof token !== "string") return { valid: false, error: "Missing token" };
-    const parts = token.split(".");
-    if (parts.length !== 2) return { valid: false, error: "Malformed token structure" };
-    const [dataB64, signatureB64] = parts;
-
-    const encoder = new TextEncoder();
-    const keyData = encoder.encode(secret);
-    const subtle = (globalThis.crypto && globalThis.crypto.subtle) || crypto.subtle;
-    const cryptoKey = await subtle.importKey(
-      "raw",
-      keyData,
-      { name: "HMAC", hash: "SHA-256" },
-      false,
-      ["sign"]
-    );
-
-    const signatureBuffer = await subtle.sign("HMAC", cryptoKey, encoder.encode(dataB64));
-    const expectedSigB64 = Buffer.from(signatureBuffer).toString("base64url");
-
-    if (!timingSafeStringCompare(signatureB64, expectedSigB64)) {
-      return { valid: false, error: "Signature mismatch" };
-    }
-
-    const payload: SessionPayload = JSON.parse(Buffer.from(dataB64, "base64url").toString("utf8"));
-    const now = Math.floor(Date.now() / 1000);
-    const clockTolerance = options.clockToleranceSeconds ?? 10;
-
-    if (typeof payload.exp !== "number" || payload.exp < now - clockTolerance) {
-      return { valid: false, error: "Token expired" };
-    }
-
-    const expectedIss = options.expectedIssuer ?? DEFAULT_TOKEN_ISSUER;
-    if (payload.iss && payload.iss !== expectedIss) {
-      return { valid: false, error: "Issuer mismatch" };
-    }
-
-    const expectedAud = options.expectedAudience ?? DEFAULT_TOKEN_AUDIENCE;
-    if (payload.aud && payload.aud !== expectedAud) {
-      return { valid: false, error: "Audience mismatch" };
-    }
-
-    if (payload.jti && isSessionRevoked(payload.jti)) {
-      return { valid: false, error: "Token revoked" };
-    }
-
-    return { valid: true, data: payload };
-  } catch {
-    return { valid: false, error: "WebCrypto verification failed" };
   }
 }
 

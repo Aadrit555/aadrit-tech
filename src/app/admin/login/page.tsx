@@ -31,7 +31,13 @@ export default function AdminLoginPage() {
         return;
       }
 
-      router.push("/admin");
+      const redirectParam = new URLSearchParams(window.location.search).get("redirect");
+      const redirectTarget =
+        redirectParam === "/admin" || redirectParam?.startsWith("/admin/")
+          ? redirectParam
+          : "/admin";
+
+      router.push(redirectTarget);
       router.refresh();
     } catch {
       setErrorMsg("Network or transport failure.");
@@ -66,10 +72,11 @@ export default function AdminLoginPage() {
 
           <form onSubmit={handleLogin} className="space-y-4 pt-2">
             <div className="space-y-1.5">
-              <label className="text-xs font-mono text-zinc-600 block">
+              <label htmlFor="admin-password" className="text-xs font-mono text-zinc-600 block">
                 Master Security Key
               </label>
               <input
+                id="admin-password"
                 type="password"
                 required
                 value={password}

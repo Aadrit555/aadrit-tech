@@ -44,12 +44,8 @@ const ACHIEVEMENTS: Achievement[] = [
 export default function AchievementsCarousel() {
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  const prev = () => {
-    setCurrentIndex((prev) => (prev <= 0 ? ACHIEVEMENTS.length - 1 : prev - 1));
-  };
-
-  const next = () => {
-    setCurrentIndex((prev) => (prev + 1) % ACHIEVEMENTS.length);
+  const step = (delta: number) => {
+    setCurrentIndex((i) => (i + delta + ACHIEVEMENTS.length) % ACHIEVEMENTS.length);
   };
 
   const current = ACHIEVEMENTS[currentIndex];
@@ -60,28 +56,28 @@ export default function AchievementsCarousel() {
         achievements
       </h2>
 
-      {/* Rohan-style Achievement Card */}
+      {/* Achievement Card */}
       <div className="w-full border border-[var(--border)] rounded-lg overflow-hidden bg-[var(--card)] hover:shadow-md transition-shadow duration-300">
         <div className="flex flex-col lg:flex-row">
           {/* Left Visual Area */}
           <div className="w-full lg:w-2/5 h-44 sm:h-56 lg:h-72 bg-gradient-to-br from-zinc-900 to-zinc-950 p-6 flex flex-col items-center justify-center text-center relative overflow-hidden">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(16,185,129,0.15)_0%,transparent_70%)] pointer-events-none" />
-            {current.imageUrl && (
-              <div
-                className="absolute inset-0 bg-cover bg-center opacity-15 blur-sm scale-110 pointer-events-none"
-                style={{ backgroundImage: `url(${current.imageUrl})` }}
-              />
-            )}
             {current.imageUrl ? (
-              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-zinc-900/90 border border-zinc-700/80 p-2 flex items-center justify-center mb-3 shadow-xl relative overflow-hidden backdrop-blur-sm">
-                <Image
-                  src={current.imageUrl}
-                  alt={current.title}
-                  width={96}
-                  height={96}
-                  className="w-full h-full object-contain rounded-xl"
+              <>
+                <div
+                  className="absolute inset-0 bg-cover bg-center opacity-15 blur-sm scale-110 pointer-events-none"
+                  style={{ backgroundImage: `url(${current.imageUrl})` }}
                 />
-              </div>
+                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-zinc-900/90 border border-zinc-700/80 p-2 flex items-center justify-center mb-3 shadow-xl relative overflow-hidden backdrop-blur-sm">
+                  <Image
+                    src={current.imageUrl}
+                    alt={current.title}
+                    width={96}
+                    height={96}
+                    className="w-full h-full object-contain rounded-xl"
+                  />
+                </div>
+              </>
             ) : (
               <div className="w-16 h-16 rounded-2xl bg-zinc-800/80 border border-zinc-700 flex items-center justify-center mb-3 shadow-lg relative">
                 {current.icon}
@@ -142,8 +138,8 @@ export default function AchievementsCarousel() {
                     type="button"
                     onClick={() => setCurrentIndex(idx)}
                     className={`h-2 rounded-full transition-all duration-300 ${idx === currentIndex
-                        ? "w-6 bg-zinc-900 dark:bg-white"
-                        : "w-2 bg-zinc-300 dark:bg-zinc-700 hover:bg-zinc-400"
+                        ? "w-6 bg-zinc-900"
+                        : "w-2 bg-zinc-300 hover:bg-zinc-400"
                       }`}
                     aria-label={`Go to achievement ${idx + 1}`}
                   />
@@ -154,7 +150,7 @@ export default function AchievementsCarousel() {
               <div className="flex gap-1.5">
                 <button
                   type="button"
-                  onClick={prev}
+                  onClick={() => step(-1)}
                   className="p-1.5 sm:p-2 hover:bg-[var(--foreground)]/5 rounded-md transition-colors text-[var(--foreground)] cursor-pointer"
                   aria-label="Previous achievement"
                 >
@@ -162,7 +158,7 @@ export default function AchievementsCarousel() {
                 </button>
                 <button
                   type="button"
-                  onClick={next}
+                  onClick={() => step(1)}
                   className="p-1.5 sm:p-2 hover:bg-[var(--foreground)]/5 rounded-md transition-colors text-[var(--foreground)] cursor-pointer"
                   aria-label="Next achievement"
                 >
