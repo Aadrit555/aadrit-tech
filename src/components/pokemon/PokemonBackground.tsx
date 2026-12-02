@@ -7,16 +7,23 @@ import { GALLERY_BACKGROUND_SRC } from "@/data/gallery";
 
 export default function PokemonBackground() {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const galleryVideoRef = useRef<HTMLVideoElement>(null);
   const pathname = usePathname();
   const isGallery = pathname === "/gallery" || pathname === "/galllery";
 
   useEffect(() => {
-    if (isGallery) return;
-
-    // Only attempt video playback if user has not requested reduced motion
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const isMobile = window.innerWidth < 768;
 
+    if (isGallery) {
+      if (prefersReducedMotion && galleryVideoRef.current) {
+        galleryVideoRef.current.pause();
+      } else if (!prefersReducedMotion && galleryVideoRef.current) {
+        galleryVideoRef.current.play().catch(() => { });
+      }
+      return;
+    }
+
+    const isMobile = window.innerWidth < 768;
     if (!prefersReducedMotion && !isMobile && videoRef.current) {
       videoRef.current.play().catch(() => { });
     }
@@ -24,17 +31,20 @@ export default function PokemonBackground() {
 
   if (isGallery) {
     return (
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none bg-[#070b18]" aria-hidden="true">
-        <Image
-          src={GALLERY_BACKGROUND_SRC}
-          alt=""
+      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none bg-[#e8f0ec]" aria-hidden="true">
+        <video
+          ref={galleryVideoRef}
+          autoPlay
+          loop
+          muted
+          playsInline
           aria-hidden="true"
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-[50%_72%] sm:object-center"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/35" />
+          className="w-full h-full object-cover object-center"
+          style={{ imageRendering: "pixelated" }}
+        >
+          <source src={GALLERY_BACKGROUND_SRC} type="video/mp4" />
+        </video>
+        <div className="absolute inset-0 bg-gradient-to-b from-white/55 via-white/15 to-white/25" />
       </div>
     );
   }

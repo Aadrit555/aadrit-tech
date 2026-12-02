@@ -11,7 +11,7 @@ export interface GalleryImage {
   height?: number;
 }
 
-export const GALLERY_BACKGROUND_SRC = "/images/gallery/starry-sky-bg.jpg";
+export const GALLERY_BACKGROUND_SRC = "/images/gallery/waterfall-bg.mp4";
 
 /**
  * Gallery items shown on `/gallery`.
