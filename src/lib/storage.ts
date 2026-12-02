@@ -12,17 +12,23 @@ export interface ContactMessage {
   receivedAt: string;
 }
 
-const LOCAL_DATA_DIR = path.join(process.cwd(), "data");
+interface DataPaths {
+  messagesFile: string;
+  auditFile: string;
+}
+
+let cachedPaths: DataPaths | null = null;
 
 function resolveDataDir(): string {
+  const localDir = path.join(process.cwd(), "data");
   try {
-    fs.mkdirSync(LOCAL_DATA_DIR, { recursive: true, mode: 0o700 });
-    const testFile = path.join(LOCAL_DATA_DIR, ".test-write");
+    fs.mkdirSync(localDir, { recursive: true, mode: 0o700 });
+    const testFile = path.join(localDir, ".test-write");
     fs.writeFileSync(testFile, "ok");
     fs.unlinkSync(testFile);
-    return LOCAL_DATA_DIR;
+    return localDir;
   } catch {
-    // Fallback for read-only / transient serverless environments
+    // Fallback for read-only / transient serverless & Workers environments
     const tmpDir = path.join(os.tmpdir(), "portfolio-data");
     try {
       fs.mkdirSync(tmpDir, { recursive: true, mode: 0o700 });
@@ -33,9 +39,16 @@ function resolveDataDir(): string {
   }
 }
 
-const DATA_DIR = resolveDataDir();
-const MESSAGES_FILE = path.join(DATA_DIR, "messages.json");
-const AUDIT_FILE = path.join(DATA_DIR, "audit.log");
+function getDataPaths(): DataPaths {
+  if (!cachedPaths) {
+    const dir = resolveDataDir();
+    cachedPaths = {
+      messagesFile: path.join(dir, "messages.json"),
+      auditFile: path.join(dir, "audit.log"),
+    };
+  }
+  return cachedPaths;
+}
 
 // In-memory buffer fallback for transient environments
 const memoryMessages: ContactMessage[] = [];
@@ -74,10 +87,11 @@ export function saveMessage(msg: Omit<ContactMessage, "id" | "receivedAt">): Con
   if (memoryMessages.length > 500) memoryMessages.pop();
 
   try {
+    const { messagesFile } = getDataPaths();
     let messages: ContactMessage[] = [];
-    if (fs.existsSync(MESSAGES_FILE)) {
+    if (fs.existsSync(messagesFile)) {
       try {
-        messages = JSON.parse(fs.readFileSync(MESSAGES_FILE, "utf-8"));
+        messages = JSON.parse(fs.readFileSync(messagesFile, "utf-8"));
       } catch {
         messages = [];
       }
@@ -86,7 +100,7 @@ export function saveMessage(msg: Omit<ContactMessage, "id" | "receivedAt">): Con
     messages.unshift(messageObj);
     if (messages.length > 500) messages = messages.slice(0, 500);
 
-    fs.writeFileSync(MESSAGES_FILE, JSON.stringify(messages, null, 2), {
+    fs.writeFileSync(messagesFile, JSON.stringify(messages, null, 2), {
       mode: 0o600,
       encoding: "utf-8",
     });
@@ -102,7 +116,8 @@ export function saveMessage(msg: Omit<ContactMessage, "id" | "receivedAt">): Con
 
 export function getMessages(): ContactMessage[] {
   try {
-    const data = JSON.parse(fs.readFileSync(MESSAGES_FILE, "utf-8"));
+    const { messagesFile } = getDataPaths();
+    const data = JSON.parse(fs.readFileSync(messagesFile, "utf-8"));
     return Array.isArray(data) && data.length > 0 ? data : memoryMessages;
   } catch {
     return memoryMessages;
@@ -115,7 +130,8 @@ export function logSecurityEvent(type: string, details: string) {
   if (memoryAudit.length > 100) memoryAudit.pop();
 
   try {
-    fs.appendFileSync(AUDIT_FILE, line, { mode: 0o600, encoding: "utf-8" });
+    const { auditFile } = getDataPaths();
+    fs.appendFileSync(auditFile, line, { mode: 0o600, encoding: "utf-8" });
   } catch {
     // Fail gracefully in read-only environments
   }
@@ -123,7 +139,8 @@ export function logSecurityEvent(type: string, details: string) {
 
 export function getRecentAuditLogs(limit: number = 50): string[] {
   try {
-    const content = fs.readFileSync(AUDIT_FILE, "utf-8");
+    const { auditFile } = getDataPaths();
+    const content = fs.readFileSync(auditFile, "utf-8");
     const lines = content.trim().split("\n").filter(Boolean);
     const combined = [...lines.slice(-limit).reverse(), ...memoryAudit];
     return Array.from(new Set(combined)).slice(0, limit);

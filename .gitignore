@@ -19,6 +19,8 @@ dist/
 .env.development.local
 .env.test.local
 .env.production.local
+.dev.vars
+.dev.vars.*
 *.pem
 *.key
 *.cert
@@ -48,3 +50,5 @@ Thumbs.db
 # Scratch and temporary scripts
 scratch/
 
+.vinext/
+.cloudflare/

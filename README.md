@@ -2,7 +2,7 @@
 
 > Personal engineering portfolio for **Aadrit** — AI/ML & Systems Developer · Computer Science Undergraduate at SRM University AP.
 
-[![Next.js](https://img.shields.io/badge/Next.js-14-black.svg)](https://nextjs.org/)
+[![vinext](https://img.shields.io/badge/vinext-Cloudflare%20Workers-F38020.svg)](https://developers.cloudflare.com/workers/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-blue.svg)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-38bdf8.svg)](https://tailwindcss.com/)
 [![CI](https://github.com/Aadrit555/aadrit-tech/actions/workflows/ci.yml/badge.svg)](https://github.com/Aadrit555/aadrit-tech/actions)
@@ -17,7 +17,7 @@ A responsive personal engineering portfolio featuring:
 - **Interactive Terminal Console**: Screen-reader accessible client-side command shell with built-in commands (`whoami`, `projects`, `skills`, `experience`, `security`, `contact`).
 - **Engineered Security Controls**:
   - **HMAC-SHA256 Session Tokens**: Structured tokens (`sub`, `role`, `iss`, `aud`, `jti`, `exp`) with cryptographic signature verification, clock skew tolerance, and active session revocation (`jti` blocklist).
-  - **Edge Route Protection**: Next.js Edge Middleware validates session tokens cryptographically using standard Web Crypto (`crypto.subtle`) before granting access to `/admin` routes.
+  - **Edge Route Protection**: Edge Middleware validates session tokens cryptographically using standard Web Crypto (`crypto.subtle`) before granting access to `/admin` routes.
   - **Password Hashing**: PBKDF2-SHA256 with 210,000 iterations (OWASP recommendation) and constant-time string comparison (`timingSafeEqual`).
   - **Input Validation & Escaping**: Strict server-side Zod schema validation, defense-in-depth input normalization, and context-aware React render-time escaping.
   - **HTTP Security Headers**: Strict Content-Security-Policy (without `'unsafe-eval'`), HSTS (`max-age=63072000`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, and `Referrer-Policy`.
@@ -42,7 +42,7 @@ A responsive personal engineering portfolio featuring:
 
 ## Tech Stack
 
-- **Framework**: [Next.js](https://nextjs.org/) 14 (App Router, Turbopack)
+- **Framework**: [vinext](https://github.com/cloudflare/vinext) (App Router on Vite & Cloudflare Workers)
 - **Language**: [TypeScript](https://www.typescriptlang.org/) 5.7
 - **Styling**: [Tailwind CSS](https://tailwindcss.com/) 3.4
 - **Icons**: [Lucide React](https://lucide.dev/)
@@ -53,7 +53,7 @@ A responsive personal engineering portfolio featuring:
 ## Getting Started
 
 ### Prerequisites
-- Node.js 18.17+ or 20+
+- Node.js 24+
 - npm, pnpm, or yarn
 
 ### Installation
@@ -69,7 +69,7 @@ cd aadrit-tech
 npm install
 
 # Initialize local environment configuration
-node scripts/init-env.js
+node scripts/init-env.cjs
 
 # Run development server
 npm run dev
@@ -110,10 +110,10 @@ npm run test:e2e
 
 | Script | Description |
 | :--- | :--- |
-| `npm run dev` | Starts local Next.js development server with Turbopack |
+| `npm run dev` | Starts local Vite/vinext development server |
 | `npm run build` | Builds optimized production bundle |
 | `npm run start` | Runs production server |
-| `npm run lint` | Runs Next.js ESLint rules |
+| `npm run lint` | Runs ESLint rules |
 | `npm run typecheck` | Validates TypeScript types across the entire project |
 | `npm run test:security` | Executes cryptographic and security unit test suite (42 assertions) |
 | `npm run test:e2e` | Runs live end-to-end security and adversarial test suite |

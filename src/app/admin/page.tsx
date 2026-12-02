@@ -30,7 +30,11 @@ export default function AdminDashboardPage() {
         router.push("/admin/login");
         return;
       }
-      const data = await res.json();
+      const data = (await res.json()) as {
+        error?: string;
+        messages?: ContactMessage[];
+        auditLogs?: string[];
+      };
       if (!res.ok) {
         setError(data.error || "Failed to load admin records");
         return;
