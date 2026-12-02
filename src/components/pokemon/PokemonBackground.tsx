@@ -2,11 +2,17 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
+import { GALLERY_BACKGROUND_SRC } from "@/data/gallery";
 
 export default function PokemonBackground() {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const pathname = usePathname();
+  const isGallery = pathname === "/gallery" || pathname === "/galllery";
 
   useEffect(() => {
+    if (isGallery) return;
+
     // Only attempt video playback if user has not requested reduced motion
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const isMobile = window.innerWidth < 768;
@@ -14,7 +20,24 @@ export default function PokemonBackground() {
     if (!prefersReducedMotion && !isMobile && videoRef.current) {
       videoRef.current.play().catch(() => { });
     }
-  }, []);
+  }, [isGallery]);
+
+  if (isGallery) {
+    return (
+      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none bg-[#070b18]" aria-hidden="true">
+        <Image
+          src={GALLERY_BACKGROUND_SRC}
+          alt=""
+          aria-hidden="true"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-[50%_72%] sm:object-center"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/35" />
+      </div>
+    );
+  }
 
   return (
     <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none" aria-hidden="true">

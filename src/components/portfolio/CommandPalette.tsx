@@ -17,6 +17,7 @@ import {
   X,
   Volume2,
   Trophy,
+  Image as ImageIcon,
 } from "lucide-react";
 import { profile } from "@/data/portfolio";
 import { useCopyFeedback } from "@/lib/client";
@@ -27,6 +28,7 @@ interface CommandDef {
   category: "Navigation" | "Actions" | "External";
   icon: React.ReactNode;
   navTarget?: string;
+  route?: string;
   externalUrl?: string;
   actionType?: "copy-email" | "cry";
 }
@@ -96,6 +98,13 @@ const COMMAND_ITEMS: CommandDef[] = [
     navTarget: "terminal",
   },
   {
+    id: "nav-gallery",
+    label: "Open Gallery",
+    category: "Navigation",
+    icon: <ImageIcon className="w-4 h-4 text-emerald-500" />,
+    route: "/gallery",
+  },
+  {
     id: "act-copy-email",
     label: "Copy Email Address",
     category: "Actions",
@@ -162,6 +171,9 @@ export default function CommandPalette({
     (item: CommandDef) => {
       if (item.navTarget) {
         navigateTo(item.navTarget);
+      } else if (item.route) {
+        onClose();
+        router.push(item.route);
       } else if (item.actionType === "copy-email") {
         copyEmail();
       } else if (item.actionType === "cry") {
@@ -172,7 +184,7 @@ export default function CommandPalette({
         onClose();
       }
     },
-    [navigateTo, copyEmail, onTriggerCry, onClose]
+    [navigateTo, copyEmail, onTriggerCry, onClose, router]
   );
 
   const filteredItems = useMemo(() => {
