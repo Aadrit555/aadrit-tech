@@ -7,7 +7,7 @@ import VolunteeringSection from "@/components/portfolio/VolunteeringSection";
 import TimelineSection from "@/components/portfolio/TimelineSection";
 import ContactSegmentedBar from "@/components/portfolio/ContactSegmentedBar";
 import ServicesSection from "@/components/portfolio/ServicesSection";
-import TerminalConsole from "@/components/TerminalConsole";
+import MessageBlock from "@/components/portfolio/MessageBlock";
 import { profile } from "@/data/portfolio";
 
 export default function Home() {
@@ -40,10 +40,8 @@ export default function Home() {
       {/* 9. Services & Collaboration Section */}
       <ServicesSection />
 
-      {/* 10. Interactive Terminal Console */}
-      <div className="pt-8">
-        <TerminalConsole />
-      </div>
+      {/* 10. Contacts & Messaging Block */}
+      <MessageBlock />
 
 
       {/* Footer */}

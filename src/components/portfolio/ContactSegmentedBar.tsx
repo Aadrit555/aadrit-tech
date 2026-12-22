@@ -1,6 +1,6 @@
 "use client";
 
-import { Github, Linkedin, Mail, Terminal, Check } from "lucide-react";
+import { Github, Linkedin, Mail, MessageSquare, Check } from "lucide-react";
 import { profile } from "@/data/portfolio";
 import { useCopyFeedback } from "@/lib/client";
 
@@ -34,13 +34,13 @@ const SEGMENTS = [
     icon: <Mail className="w-5 h-5" />,
   },
   {
-    key: "terminal",
-    href: "#terminal",
+    key: "message",
+    href: "#message",
     external: false,
-    ariaLabel: "Open Terminal",
-    label: "Terminal",
+    ariaLabel: "Send Message",
+    label: "Message",
     iconClass: "text-emerald-600",
-    icon: <Terminal className="w-5 h-5" />,
+    icon: <MessageSquare className="w-5 h-5" />,
   },
 ] as const;
 
