@@ -8,9 +8,12 @@ import { projects, Project } from "@/data/portfolio";
 const PROJECT_DATES: Record<string, string> = {
   slm: "January, 2026",
   hemlock: "January, 2026",
-  "primordial-void": "June, 2026",
+  "primordial-void": "December, 2026",
   superrag: "February, 2026",
   "aadrit-tech": "September, 2026",
+  "tune-em": "2026",
+  forkdpo: "2026",
+  contextproof: "2026",
 };
 
 export default function ProjectsTable() {
@@ -53,10 +56,17 @@ export default function ProjectsTable() {
             const dateStr = PROJECT_DATES[proj.id] || "2024";
 
             return (
-              <button
+              <div
                 key={proj.id}
-                type="button"
+                role="button"
+                tabIndex={0}
                 onClick={() => setSelectedProject(proj)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setSelectedProject(proj);
+                  }
+                }}
                 className="w-full text-left group cursor-pointer py-3.5 sm:py-3 transition-colors duration-200 hover:bg-emerald-500/[0.04] grid grid-cols-[1fr_auto] md:grid-cols-12 gap-x-4 gap-y-1.5 md:gap-4 items-center"
               >
                 <span className="order-3 md:order-1 md:col-span-3 text-xs text-zinc-600 font-mono font-medium group-hover:text-emerald-700 transition-colors">
@@ -68,6 +78,28 @@ export default function ProjectsTable() {
                     {proj.tmNumber}
                   </span>
                   <span>{proj.title}</span>
+                  {proj.demoUrl && (
+                    <a
+                      href={proj.demoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-700 border border-emerald-500/30 hover:bg-emerald-500/20 font-semibold"
+                    >
+                      live ↗
+                    </a>
+                  )}
+                  {proj.githubUrl && (
+                    <a
+                      href={proj.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-700 border border-zinc-300 hover:bg-zinc-200 font-semibold"
+                    >
+                      github ↗
+                    </a>
+                  )}
                   {proj.awardBadge && (
                     <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700 border border-amber-500/30 font-bold">
                       Award
@@ -84,7 +116,7 @@ export default function ProjectsTable() {
                     ↑
                   </span>
                 </span>
-              </button>
+              </div>
             );
           })}
         </div>

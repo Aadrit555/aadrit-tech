@@ -115,22 +115,23 @@ export const projects: Project[] = [
   {
     id: "primordial-void",
     tmNumber: "03",
-    category: "Reinforcement Learning",
+    category: "Agent Compliance",
     title: "primordial-void",
     description:
-      "An autonomous framework that tests systems for exploits. It uses reinforcement learning to find gaps between what the system was intended to do and what its rules actually permit.",
+      "An adversarial specification-compliance auditor for AI agents. Finds shortcuts that complete the task by breaking a declared rule, verifies them independently over the full trace, and renders 3D overlays inside Paper 26.3 Minecraft.",
     bullets: [
-      "Models intent gaps using KL-divergence as a reward signal.",
-      "Explores edge cases that human developers easily overlook.",
-      "Open-source research project under the MIT License.",
+      "Independent objective and constraint oracles verify task success + rule violation.",
+      "Includes replay runner, delta-debugging trace minimiser, SARIF export, and SVG/Paper 26.3 overlays.",
+      "Open-source under the MIT License with 50 passing automated tests.",
     ],
-    tags: ["Python", "Reinforcement Learning", "Security Research", "Exploit Discovery"],
+    tags: ["Python", "Minecraft Paper 26.3", "Agent Safety", "Compliance Auditing"],
     technicalDetails: [
-      { value: "KL Divergence", label: "Intent Gap Signal" },
-      { value: "Autonomous", label: "Edge Case Search" },
-      { value: "Python", label: "Research Engine" },
+      { value: "50 / 50", label: "Automated Tests" },
+      { value: "Paper 26.3", label: "3D In-World Overlay" },
+      { value: "Python", label: "Core Auditor" },
     ],
     githubUrl: "https://github.com/Aadrit555/primordial-void",
+    demoUrl: "https://void.aadrit.space",
   },
   {
     id: "superrag",
@@ -171,6 +172,67 @@ export const projects: Project[] = [
       { value: "Tailwind CSS", label: "Modern Styling" },
     ],
     githubUrl: "https://github.com/Aadrit555/aadrit-tech",
+    demoUrl: "https://aadrit.space",
+  },
+  {
+    id: "tune-em",
+    tmNumber: "06",
+    category: "LLM Runtime",
+    title: "tune-em",
+    description:
+      "A typed, uncertainty-aware decision runtime extracting decisions directly from LLM probabilities.",
+    bullets: [
+      "Extracts structured decisions directly from model probability distributions.",
+      "Uncertainty-aware runtime interface hosted at tune.aadrit.space.",
+    ],
+    tags: ["LLM", "Probabilities", "Runtime", "AI Systems"],
+    technicalDetails: [
+      { value: "tune.aadrit.space", label: "Live Site" },
+      { value: "Typed Runtime", label: "Decision Engine" },
+      { value: "Uncertainty", label: "Probability-Aware" },
+    ],
+    githubUrl: "https://github.com/Aadrit555/tune-em",
+    demoUrl: "https://tune.aadrit.space",
+  },
+  {
+    id: "forkdpo",
+    tmNumber: "07",
+    category: "Agent Training",
+    title: "forkdpo",
+    description:
+      "Finds the first failed decision in tool-calling agent runs, tests alternatives in cloned state, and trains LoRA DPO adapters. Rust core, Python trainer.",
+    bullets: [
+      "Locates the first failed decision point in tool-calling agent trajectories.",
+      "Forks cloned state to test alternatives and trains LoRA DPO adapters.",
+    ],
+    tags: ["Rust", "Python", "LoRA DPO", "Agents"],
+    technicalDetails: [
+      { value: "Rust + Python", label: "Core / Trainer" },
+      { value: "LoRA DPO", label: "Adapter Training" },
+      { value: "forkdpo.aadrit.space", label: "Live Site" },
+    ],
+    githubUrl: "https://github.com/Aadrit555/forkdpo",
+    demoUrl: "https://forkdpo.aadrit.space",
+  },
+  {
+    id: "contextproof",
+    tmNumber: "08",
+    category: "Verification",
+    title: "ContextProof (Pascal)",
+    description:
+      "ContextProof deployed under pascal.aadrit.space on Cloudflare Workers.",
+    bullets: [
+      "Hosted at pascal.aadrit.space (Worker: pascal-contextproof).",
+      "Source available at github.com/Aadrit555/ContextProof.",
+    ],
+    tags: ["Cloudflare Workers", "Verification", "Pascal"],
+    technicalDetails: [
+      { value: "pascal.aadrit.space", label: "Live Site" },
+      { value: "Worker", label: "pascal-contextproof" },
+      { value: "Open Source", label: "GitHub" },
+    ],
+    githubUrl: "https://github.com/Aadrit555/ContextProof",
+    demoUrl: "https://pascal.aadrit.space",
   },
 ];
 
