@@ -5,6 +5,8 @@ import PokemonBackground from "@/components/pokemon/PokemonBackground";
 import GastlyLoadingScreen from "@/components/pokemon/GastlyLoadingScreen";
 import RayquazaCompanion from "@/components/pokemon/RayquazaCompanion";
 import Header from "@/components/portfolio/Header";
+import TargetCursor from "@/components/reactbits/TargetCursor";
+import ScrollSkyOverlay from "@/components/reactbits/ScrollSkyOverlay";
 import { profile } from "@/data/portfolio";
 
 const instrumentSerif = Instrument_Serif({
@@ -120,6 +122,8 @@ export default function RootLayout({
 
         <GastlyLoadingScreen />
         <PokemonBackground />
+        <ScrollSkyOverlay />
+        <TargetCursor />
         <RayquazaCompanion />
         <Header />
 
