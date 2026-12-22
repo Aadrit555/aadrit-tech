@@ -1,8 +1,12 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { Mail, Volume2, VolumeX } from "lucide-react";
 import { playSound, stopSound } from "@/lib/client";
+import DecryptedText from "@/components/reactbits/DecryptedText";
+import ScrollReveal from "@/components/reactbits/ScrollReveal";
+
+const FaultyTerminal = lazy(() => import("@/components/reactbits/FaultyTerminal"));
 
 const ROLES = [
   "Machine Learning & Systems",
@@ -59,7 +63,10 @@ export default function Hero() {
       id="hero"
       className="pt-24 sm:pt-32 pb-8 sm:pb-16 flex flex-col max-w-5xl mx-auto px-4 sm:px-6 relative z-10"
     >
-      <div className="flex items-start">
+      <Suspense fallback={null}>
+        <FaultyTerminal />
+      </Suspense>
+      <div className="flex items-start relative z-10">
         <div className="w-full">
           {/* Main Title + Rotated "open to work." badge */}
           <div className="flex flex-col sm:flex-row sm:items-center">
@@ -67,7 +74,7 @@ export default function Hero() {
               className="text-4xl sm:text-6xl md:text-7xl font-semibold lowercase tracking-tight font-sans text-zinc-950"
               style={{ lineHeight: 1.05 }}
             >
-              aadrit
+              <DecryptedText text="aadrit" />
             </h1>
 
             <a
@@ -103,37 +110,15 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* Description Paragraph with Monospace Tag Highlights */}
-      <div className="mt-4 sm:mt-8 text-base sm:text-[1.10rem] text-zinc-900 font-sans leading-relaxed">
-        <p className="mb-5 max-w-3xl">
-          i{" "}
-          <span className="bg-zinc-100 px-2 py-0.5 rounded font-mono text-sm tracking-wide border border-zinc-200 text-zinc-900 font-medium">
-            build
-          </span>{" "}
-          and{" "}
-          <span className="bg-zinc-100 px-2 py-0.5 rounded font-mono text-sm tracking-wide border border-zinc-200 text-zinc-900 font-medium">
-            ship
-          </span>{" "}
-          lightweight machine learning systems in Python and systems software in C.
-          <br className="hidden sm:block" />
-          computer science undergrad at{" "}
-          <span className="font-semibold text-zinc-950">
-            SRM University AP
-          </span>
-          , member at{" "}
-          <span className="font-semibold text-zinc-950">
-            Next Tech Lab
-          </span>
-          , and co-lead at{" "}
-          <span className="font-semibold text-zinc-950">
-            FOSS SRMAP
-          </span>
-          .
-          <br />
-          <span className="bg-zinc-100 px-2 py-0.5 rounded font-mono text-sm tracking-wide border border-zinc-200 text-zinc-900 font-medium inline-block mt-2">
-            loves systems & ml
-          </span>
-        </p>
+      {/* Description Paragraph with Word-by-Word Scroll Reveal */}
+      <div className="mt-4 sm:mt-8 text-base sm:text-[1.10rem] text-zinc-900 font-sans leading-relaxed relative z-10">
+        <ScrollReveal
+          text="i build and ship lightweight machine learning systems in Python and systems software in C. computer science undergrad at SRM University AP, member at Next Tech Lab, and co-lead at FOSS SRMAP."
+          className="mb-4 max-w-3xl font-medium"
+        />
+        <span className="bg-zinc-100 px-2 py-0.5 rounded font-mono text-sm tracking-wide border border-zinc-200 text-zinc-900 font-medium inline-block">
+          loves systems &amp; ml
+        </span>
       </div>
 
       {/* Quick Jump Links with 45° Arrow Rotation and Hoenn Audio Pill */}
