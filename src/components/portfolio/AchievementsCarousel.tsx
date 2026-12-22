@@ -1,54 +1,48 @@
 "use client";
 
-import { useState } from "react";
+import { useState, MouseEvent } from "react";
 import Image from "next/image";
-import { Trophy, ChevronLeft, ChevronRight, ExternalLink, Award } from "lucide-react";
+import { Trophy, ExternalLink, Award } from "lucide-react";
 
-interface Achievement {
-  id: string;
-  title: string;
-  date: string;
-  description: string;
-  prizeText: string;
-  link?: string;
-  badge: string;
-  icon: React.ReactNode;
-  imageUrl?: string;
-}
+const HEMLOCK = {
+  title: "FOSS United JUST A HACKATHON",
+  date: "2025",
+  description:
+    "Engineered Hemlock, a low-level C cryptographic media integrity system combining perceptual hashing, ECDSA signatures, and adversarial pixel perturbation to detect unauthorized modification and preserve media provenance.",
+  prizeText: "FOSS United Foundation",
+  link: "https://github.com/Aadrit555/Hemlock",
+  imageUrl: "/images/just-a-hack.png",
+};
 
-const ACHIEVEMENTS: Achievement[] = [
-  {
-    id: "foss-hackathon",
-    title: "FOSS United JUST A HACKATHON",
-    date: "2025",
-    description:
-      "Engineered Hemlock, a low-level C cryptographic media integrity system combining perceptual hashing, ECDSA signatures, and adversarial pixel perturbation to detect unauthorized modification and preserve media provenance.",
-    prizeText: "FOSS United Foundation",
-    link: "https://github.com/Aadrit555/Hemlock",
-    badge: "Hackathon",
-    icon: <Trophy className="w-8 h-8 text-amber-500" />,
-    imageUrl: "/images/just-a-hack.png",
-  },
-  {
-    id: "manak-inspire",
-    title: "National MANAK Inspire Award",
-    date: "2024",
-    description:
-      "Conferred the prestigious National MANAK Inspire Award by the Department of Science and Technology, Government of India, recognizing original applied engineering innovation and problem-solving.",
-    prizeText: "National Honor · Department of Science & Technology",
-    badge: "National Award",
-    icon: <Award className="w-8 h-8 text-emerald-500" />,
-  },
-];
+const MANAK = {
+  title: "National MANAK Inspire Award",
+  date: "2024",
+  description:
+    "Conferred the prestigious National MANAK Inspire Award by the Department of Science and Technology, Government of India, recognizing original applied engineering innovation and problem-solving.",
+  prizeText: "National Honor · Department of Science & Technology",
+};
 
 export default function AchievementsCarousel() {
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
 
-  const step = (delta: number) => {
-    setCurrentIndex((i) => (i + delta + ACHIEVEMENTS.length) % ACHIEVEMENTS.length);
+  const handleMove = (e: MouseEvent<HTMLDivElement>) => {
+    if (typeof window === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia("(hover: none) and (pointer: coarse)").matches) return;
+
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    setTilt({
+      rx: (0.5 - py) * 10,
+      ry: (px - 0.5) * 12,
+      gx: px * 100,
+      gy: py * 100,
+      active: true,
+    });
   };
 
-  const current = ACHIEVEMENTS[currentIndex];
+  const resetTilt = () => setTilt({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
 
   return (
     <section id="achievements" className="py-8 sm:py-16 max-w-5xl mx-auto px-4 sm:px-6 relative z-10">
@@ -56,117 +50,88 @@ export default function AchievementsCarousel() {
         achievements
       </h2>
 
-      {/* Achievement Card */}
-      <div className="w-full border border-[var(--border)] rounded-lg overflow-hidden bg-[var(--card)] hover:shadow-md transition-shadow duration-300">
-        <div className="flex flex-col lg:flex-row">
-          {/* Left Visual Area */}
-          <div className="w-full lg:w-2/5 h-44 sm:h-56 lg:h-72 bg-gradient-to-br from-zinc-900 to-zinc-950 p-6 flex flex-col items-center justify-center text-center relative overflow-hidden">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(16,185,129,0.15)_0%,transparent_70%)] pointer-events-none" />
-            {current.imageUrl ? (
-              <>
-                <div
-                  className="absolute inset-0 bg-cover bg-center opacity-15 blur-sm scale-110 pointer-events-none"
-                  style={{ backgroundImage: `url(${current.imageUrl})` }}
-                />
-                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-zinc-900/90 border border-zinc-700/80 p-2 flex items-center justify-center mb-3 shadow-xl relative overflow-hidden backdrop-blur-sm">
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 items-stretch">
+        {/* Hemlock HoloCard */}
+        <div
+          onMouseMove={handleMove}
+          onMouseLeave={resetTilt}
+          className="lg:col-span-3 relative rounded-2xl border border-zinc-800 bg-zinc-950 text-white overflow-hidden shadow-xl will-change-transform"
+          style={{
+            transform: `perspective(900px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+            transition: tilt.active ? "transform 60ms linear" : "transform 350ms ease-out",
+          }}
+        >
+          {/* Holographic foil overlay */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 transition-opacity duration-200"
+            style={{
+              opacity: tilt.active ? 0.55 : 0.18,
+              background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(52,211,153,0.45), rgba(56,189,248,0.28) 28%, rgba(251,191,36,0.22) 52%, transparent 72%)`,
+              mixBlendMode: "screen",
+            }}
+          />
+
+          <div className="relative z-10 p-6 sm:p-8 flex flex-col justify-between h-full gap-5">
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="w-14 h-14 rounded-xl bg-zinc-900 border border-zinc-700 p-1.5 flex items-center justify-center overflow-hidden">
                   <Image
-                    src={current.imageUrl}
-                    alt={current.title}
-                    width={96}
-                    height={96}
-                    className="w-full h-full object-contain rounded-xl"
+                    src={HEMLOCK.imageUrl}
+                    alt={HEMLOCK.title}
+                    width={56}
+                    height={56}
+                    className="w-full h-full object-contain rounded-lg"
                   />
                 </div>
-              </>
-            ) : (
-              <div className="w-16 h-16 rounded-2xl bg-zinc-800/80 border border-zinc-700 flex items-center justify-center mb-3 shadow-lg relative">
-                {current.icon}
-              </div>
-            )}
-            <span className="font-mono text-xs text-emerald-400 font-bold uppercase tracking-wider relative">
-              {current.badge}
-            </span>
-            <span className="font-mono text-[11px] text-zinc-400 mt-1 relative">
-              RECORD // 0{currentIndex + 1} OF 0{ACHIEVEMENTS.length}
-            </span>
-          </div>
-
-          {/* Right Content Area */}
-          <div className="w-full lg:w-3/5 p-5 sm:p-7 flex flex-col justify-between space-y-4">
-            <div className="space-y-3">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex-1">
-                  <h3 className="text-lg sm:text-xl font-bold leading-tight text-[var(--foreground)]">
-                    {current.title}
+                <div>
+                  <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-widest text-emerald-400 font-bold">
+                    <Trophy className="w-3 h-3" />
+                    Holo Card · Hackathon
+                  </span>
+                  <h3 className="text-lg sm:text-xl font-bold text-white leading-tight mt-0.5">
+                    {HEMLOCK.title}
                   </h3>
                 </div>
-                <span className="text-xs sm:text-sm text-zinc-700 whitespace-nowrap flex-shrink-0 font-mono font-medium">
-                  {current.date}
-                </span>
               </div>
-
-              <p className="text-xs sm:text-sm text-zinc-700 leading-relaxed font-normal">
-                {current.description}
-              </p>
-
-              <div className="flex items-center justify-between pt-1">
-                <p className="text-sm font-bold text-emerald-700">
-                  {current.prizeText}
-                </p>
-
-                {current.link && (
-                  <a
-                    href={current.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-mono text-[var(--foreground)] hover:text-emerald-600 transition-colors"
-                  >
-                    <span>View Repository</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                )}
-              </div>
+              <span className="font-mono text-xs text-zinc-400">{HEMLOCK.date}</span>
             </div>
 
-            {/* Bottom Controls: Dots + Navigation Arrows */}
-            <div className="flex items-center justify-between gap-4 pt-4 border-t border-[var(--border)]">
-              {/* Dot Indicators */}
-              <div className="flex gap-2">
-                {ACHIEVEMENTS.map((item, idx) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setCurrentIndex(idx)}
-                    className={`h-2 rounded-full transition-all duration-300 ${idx === currentIndex
-                        ? "w-6 bg-zinc-900"
-                        : "w-2 bg-zinc-300 hover:bg-zinc-400"
-                      }`}
-                    aria-label={`Go to achievement ${idx + 1}`}
-                  />
-                ))}
-              </div>
+            <p className="text-sm text-zinc-300 leading-relaxed">{HEMLOCK.description}</p>
 
-              {/* Prev / Next Buttons */}
-              <div className="flex gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => step(-1)}
-                  className="p-1.5 sm:p-2 hover:bg-[var(--foreground)]/5 rounded-md transition-colors text-[var(--foreground)] cursor-pointer"
-                  aria-label="Previous achievement"
-                >
-                  <ChevronLeft className="w-5 h-5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => step(1)}
-                  className="p-1.5 sm:p-2 hover:bg-[var(--foreground)]/5 rounded-md transition-colors text-[var(--foreground)] cursor-pointer"
-                  aria-label="Next achievement"
-                >
-                  <ChevronRight className="w-5 h-5" />
-                </button>
-              </div>
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-zinc-800">
+              <span className="text-xs font-mono text-emerald-400 font-semibold">
+                {HEMLOCK.prizeText}
+              </span>
+              <a
+                href={HEMLOCK.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-mono text-white hover:text-emerald-400 transition-colors"
+              >
+                <span>View Repository</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
             </div>
           </div>
+        </div>
+
+        {/* MANAK Award card */}
+        <div className="lg:col-span-2 rounded-2xl border border-[var(--border)] bg-white/95 backdrop-blur-md p-6 flex flex-col justify-between gap-4 shadow-sm">
+          <div>
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-emerald-700 font-bold">
+                <Award className="w-3.5 h-3.5" />
+                National Award
+              </span>
+              <span className="font-mono text-xs text-zinc-600">{MANAK.date}</span>
+            </div>
+            <h3 className="text-lg font-bold text-zinc-950 leading-snug mb-2">{MANAK.title}</h3>
+            <p className="text-sm text-zinc-700 leading-relaxed">{MANAK.description}</p>
+          </div>
+          <p className="text-xs font-mono font-semibold text-emerald-700 pt-3 border-t border-[var(--border)]">
+            {MANAK.prizeText}
+          </p>
         </div>
       </div>
     </section>
