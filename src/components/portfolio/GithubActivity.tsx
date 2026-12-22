@@ -74,18 +74,18 @@ export default function GithubActivity() {
           </div>
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-[11px] text-zinc-500 font-bold">16 Public Repos</span>
+            <span className="text-[11px] text-zinc-600 dark:text-zinc-300 font-bold">16 Public Repos</span>
           </div>
         </div>
 
         {/* Real GitHub Contribution Heatmap SVG from ghchart API */}
         <div className="overflow-x-auto pb-2 flex justify-center">
-          <div className="min-w-[660px] p-2 bg-white rounded-lg border border-[var(--border)]">
+          <div className="min-w-[660px] p-2 bg-white dark:bg-zinc-900 rounded-lg border border-[var(--border)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="https://ghchart.rshah.org/059669/Aadrit555"
               alt="Aadrit555's Real GitHub Contributions"
-              className="w-full h-auto"
+              className="w-full h-auto dark:invert dark:hue-rotate-180 dark:brightness-95"
               loading="lazy"
             />
           </div>

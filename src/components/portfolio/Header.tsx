@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Search, Github, Linkedin, Mail } from "lucide-react";
+import { Search, Github, Linkedin, Mail, Sun, Moon } from "lucide-react";
 import { profile } from "@/data/portfolio";
 import { playSound, stopSound } from "@/lib/client";
 import CommandPalette from "./CommandPalette";
@@ -21,9 +21,25 @@ const NAV_LINKS = [
 export default function Header() {
   const [cmdOpen, setCmdOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isDark, setIsDark] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const pathname = usePathname();
   const isGallery = pathname === "/gallery" || pathname === "/galllery";
+
+  useEffect(() => {
+    setIsDark(document.documentElement.classList.contains("dark"));
+  }, []);
+
+  const toggleTheme = () => {
+    const next = !document.documentElement.classList.contains("dark");
+    document.documentElement.classList.toggle("dark", next);
+    try {
+      localStorage.setItem("theme", next ? "dark" : "light");
+    } catch {
+      // ignore storage errors
+    }
+    setIsDark(next);
+  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -56,9 +72,9 @@ export default function Header() {
     <>
       <header
         className={`fixed top-0 left-0 right-0 z-40 w-full flex justify-center px-4 py-3 backdrop-blur-md border-b transition-all duration-300 overflow-x-hidden ${isScrolled
-            ? "bg-white/80 border-[var(--border)] shadow-sm"
+            ? "bg-white/85 dark:bg-zinc-950/85 border-[var(--border)] shadow-sm"
             : isGallery
-              ? "bg-white/75 border-zinc-200/60 shadow-sm"
+              ? "bg-white/75 dark:bg-zinc-950/75 border-zinc-200/60 dark:border-zinc-800/60 shadow-sm"
               : "bg-transparent border-transparent"
           }`}
       >
@@ -117,8 +133,18 @@ export default function Header() {
             </nav>
           </div>
 
-          {/* Right Controls: Command Palette Trigger & Social Icons */}
-          <div className="flex items-center gap-3 sm:gap-4">
+          {/* Right Controls: Theme Toggle, Command Palette Trigger & Social Icons */}
+          <div className="flex items-center gap-2.5 sm:gap-3.5">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+              title={isDark ? "Light mode" : "Dark mode"}
+              className="p-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--background-hover)] transition-colors cursor-pointer"
+            >
+              {isDark ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-zinc-700" />}
+            </button>
+
             {/* Command Palette Button */}
             <button
               type="button"

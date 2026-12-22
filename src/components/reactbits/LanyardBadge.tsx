@@ -38,7 +38,7 @@ export default function LanyardBadge() {
       {/* Lanyard strap */}
       <div
         aria-hidden="true"
-        className="w-1 h-10 bg-zinc-900 rounded-full origin-top"
+        className="w-1 h-10 bg-zinc-900 dark:bg-zinc-300 rounded-full origin-top"
         style={{
           transform: `rotate(${-offset.x * 0.3}deg)`,
           transition: dragging ? "none" : "transform 500ms cubic-bezier(0.22, 1.4, 0.36, 1)",
@@ -52,25 +52,25 @@ export default function LanyardBadge() {
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
-        className="w-56 rounded-xl border-2 border-zinc-900 bg-white shadow-lg p-4 cursor-grab active:cursor-grabbing will-change-transform touch-none"
+        className="w-56 rounded-xl border-2 border-zinc-900 dark:border-emerald-400/70 bg-white dark:bg-zinc-900 shadow-lg p-4 cursor-grab active:cursor-grabbing will-change-transform touch-none"
         style={{
           transform: `translate3d(${offset.x}px, ${offset.y}px, 0) rotate(${tilt}deg)`,
           transition: dragging ? "none" : "transform 550ms cubic-bezier(0.22, 1.5, 0.36, 1)",
         }}
       >
-        <div className="w-10 h-1.5 bg-zinc-200 rounded-full mx-auto mb-3" />
-        <div className="flex items-center justify-between text-[10px] font-mono text-zinc-500 uppercase tracking-widest mb-2">
+        <div className="w-10 h-1.5 bg-zinc-200 dark:bg-zinc-700 rounded-full mx-auto mb-3" />
+        <div className="flex items-center justify-between text-[10px] font-mono text-zinc-600 dark:text-zinc-400 uppercase tracking-widest mb-2">
           <span>ID // 001</span>
-          <span className="inline-flex items-center gap-1 text-emerald-600 font-bold">
+          <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-bold">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
             OPEN
           </span>
         </div>
-        <div className="text-xl font-bold lowercase text-zinc-950 leading-tight">
+        <div className="text-xl font-bold lowercase text-zinc-950 dark:text-zinc-50 leading-tight">
           {profile.name}
         </div>
-        <div className="text-xs font-mono text-zinc-600 mt-0.5">{profile.role}</div>
-        <div className="mt-3 pt-2.5 border-t border-zinc-200 flex items-center justify-between text-[10px] font-mono text-zinc-500">
+        <div className="text-xs font-mono text-zinc-600 dark:text-zinc-300 mt-0.5">{profile.role}</div>
+        <div className="mt-3 pt-2.5 border-t border-zinc-200 dark:border-zinc-700 flex items-center justify-between text-[10px] font-mono text-zinc-600 dark:text-zinc-400">
           <span>SRM AP</span>
           <span>drag me</span>
         </div>

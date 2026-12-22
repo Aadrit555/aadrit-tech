@@ -85,7 +85,7 @@ export default function SkillsBento() {
             {[...ROW_ONE, ...ROW_ONE].map((item, idx) => (
               <span
                 key={`r1-${idx}`}
-                className="inline-flex items-center px-4 py-2.5 rounded-lg border border-[var(--border)] bg-white/90 text-zinc-900 font-mono text-xs sm:text-sm font-semibold shadow-sm"
+                className="inline-flex items-center px-4 py-2.5 rounded-lg border border-[var(--border)] bg-white/95 dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 font-mono text-xs sm:text-sm font-semibold shadow-sm"
               >
                 {item}
               </span>

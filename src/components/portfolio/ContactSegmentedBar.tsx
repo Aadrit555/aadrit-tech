@@ -100,14 +100,14 @@ export default function ContactSegmentedBar() {
             })}
           </div>
 
-          <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs font-mono text-zinc-700 bg-white/85 border border-[var(--border)] rounded-lg px-4 py-3">
-            <a href={`mailto:${profile.contact.email}`} className="hover:text-emerald-700 underline underline-offset-2">
+          <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs font-mono text-zinc-800 dark:text-zinc-200 bg-white/90 dark:bg-zinc-900/90 border border-[var(--border)] rounded-lg px-4 py-3">
+            <a href={`mailto:${profile.contact.email}`} className="hover:text-emerald-700 dark:hover:text-emerald-400 underline underline-offset-2">
               {profile.contact.email}
             </a>
-            <a href={profile.contact.github} target="_blank" rel="noopener noreferrer" className="hover:text-emerald-700 underline underline-offset-2">
+            <a href={profile.contact.github} target="_blank" rel="noopener noreferrer" className="hover:text-emerald-700 dark:hover:text-emerald-400 underline underline-offset-2">
               github.com/Aadrit555
             </a>
-            <a href={profile.contact.linkedin} target="_blank" rel="noopener noreferrer" className="hover:text-emerald-700 underline underline-offset-2">
+            <a href={profile.contact.linkedin} target="_blank" rel="noopener noreferrer" className="hover:text-emerald-700 dark:hover:text-emerald-400 underline underline-offset-2">
               linkedin.com/in/skaoldi-ntlap
             </a>
           </div>

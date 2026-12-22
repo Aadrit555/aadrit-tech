@@ -36,7 +36,11 @@ export default function TargetCursor() {
       if (ref.current) {
         const scale = hovering ? 1.35 : 1;
         ref.current.style.transform = `translate3d(${cx - 14}px, ${cy - 14}px, 0) scale(${scale})`;
-        ref.current.style.borderColor = hovering ? "rgba(5,150,105,0.9)" : "rgba(9,9,11,0.55)";
+        ref.current.style.borderColor = hovering
+          ? "rgba(16,185,129,0.95)"
+          : document.documentElement.classList.contains("dark")
+            ? "rgba(244,244,245,0.6)"
+            : "rgba(9,9,11,0.55)";
       }
       rafId = requestAnimationFrame(tick);
     };

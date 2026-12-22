@@ -117,19 +117,19 @@ export default function AchievementsCarousel() {
         </div>
 
         {/* MANAK Award card */}
-        <div className="lg:col-span-2 rounded-2xl border border-[var(--border)] bg-white/95 backdrop-blur-md p-6 flex flex-col justify-between gap-4 shadow-sm">
+        <div className="lg:col-span-2 rounded-2xl border border-[var(--border)] bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md p-6 flex flex-col justify-between gap-4 shadow-sm">
           <div>
             <div className="flex items-center justify-between gap-2 mb-3">
-              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-emerald-700 font-bold">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-emerald-700 dark:text-emerald-400 font-bold">
                 <Award className="w-3.5 h-3.5" />
                 National Award
               </span>
-              <span className="font-mono text-xs text-zinc-600">{MANAK.date}</span>
+              <span className="font-mono text-xs text-zinc-600 dark:text-zinc-300">{MANAK.date}</span>
             </div>
-            <h3 className="text-lg font-bold text-zinc-950 leading-snug mb-2">{MANAK.title}</h3>
-            <p className="text-sm text-zinc-700 leading-relaxed">{MANAK.description}</p>
+            <h3 className="text-lg font-bold text-zinc-950 dark:text-zinc-50 leading-snug mb-2">{MANAK.title}</h3>
+            <p className="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">{MANAK.description}</p>
           </div>
-          <p className="text-xs font-mono font-semibold text-emerald-700 pt-3 border-t border-[var(--border)]">
+          <p className="text-xs font-mono font-semibold text-emerald-700 dark:text-emerald-400 pt-3 border-t border-[var(--border)]">
             {MANAK.prizeText}
           </p>
         </div>

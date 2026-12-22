@@ -75,7 +75,7 @@ export default function Hero() {
           {/* Main Title + Rotated "open to work." badge */}
           <div className="flex flex-col sm:flex-row sm:items-center">
             <h1
-              className="text-4xl sm:text-6xl md:text-7xl font-semibold lowercase tracking-tight font-sans text-zinc-950"
+              className="text-4xl sm:text-6xl md:text-7xl font-semibold lowercase tracking-tight font-sans text-zinc-950 dark:text-zinc-50"
               style={{ lineHeight: 1.05 }}
             >
               <DecryptedText text="aadrit" />
@@ -83,7 +83,7 @@ export default function Hero() {
 
             <a
               href="#contact"
-              className="group self-start sm:rotate-[90deg] sm:ml-6 mt-3 sm:mt-0 bg-white px-3 py-1 text-xs border border-zinc-200 text-zinc-800 font-mono tracking-widest hover:shadow-sm transition-all duration-300 hover:scale-105 relative cursor-pointer"
+              className="group self-start sm:rotate-[90deg] sm:ml-6 mt-3 sm:mt-0 bg-white dark:bg-zinc-900 px-3 py-1 text-xs border border-zinc-200 dark:border-zinc-700 text-zinc-800 dark:text-zinc-100 font-mono tracking-widest hover:shadow-sm transition-all duration-300 hover:scale-105 relative cursor-pointer"
               style={{ height: "fit-content" }}
             >
               <span className="inline-flex items-center gap-1.5 transition-all duration-300 group-hover:opacity-0">
@@ -99,11 +99,11 @@ export default function Hero() {
 
           {/* Dynamic Cycling Role */}
           <div className="block text-base sm:text-lg mt-4 mb-3 font-medium lowercase">
-            <span className="text-zinc-600 font-mono text-xs mr-2 font-bold">
+            <span className="text-zinc-600 dark:text-zinc-400 font-mono text-xs mr-2 font-bold">
               {"//"}
             </span>
             <span
-              className={`inline-block font-bold text-zinc-950 transition-all duration-300 ${fadeState === "in"
+              className={`inline-block font-bold text-zinc-950 dark:text-zinc-50 transition-all duration-300 ${fadeState === "in"
                 ? "opacity-100 translate-y-0 blur-none"
                 : "opacity-0 -translate-y-1 blur-[2px]"
                 }`}
@@ -115,12 +115,12 @@ export default function Hero() {
       </div>
 
       {/* Description Paragraph with Word-by-Word Scroll Reveal */}
-      <div className="mt-4 sm:mt-8 text-base sm:text-[1.10rem] text-zinc-900 font-sans leading-relaxed relative z-10">
+      <div className="mt-4 sm:mt-8 text-base sm:text-[1.10rem] text-zinc-900 dark:text-zinc-100 font-sans leading-relaxed relative z-10">
         <ScrollReveal
           text="i build and ship lightweight machine learning systems in Python and systems software in C. computer science undergrad at SRM University AP, member at Next Tech Lab, and co-lead at FOSS SRMAP."
           className="mb-4 max-w-3xl font-medium"
         />
-        <span className="bg-zinc-100 px-2 py-0.5 rounded font-mono text-sm tracking-wide border border-zinc-200 text-zinc-900 font-medium inline-block">
+        <span className="bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 rounded font-mono text-sm tracking-wide border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 font-medium inline-block">
           loves systems &amp; ml
         </span>
       </div>
@@ -131,7 +131,7 @@ export default function Hero() {
           <a
             key={href}
             href={href}
-            className="hover:underline underline-offset-2 group text-zinc-900 font-semibold flex items-center gap-1"
+            className="hover:underline underline-offset-2 group text-zinc-900 dark:text-zinc-100 font-semibold flex items-center gap-1"
           >
             <span>{label}</span>
             <span className="inline-block group-hover:rotate-45 transition-transform duration-200 text-emerald-600 font-bold">
@@ -144,7 +144,7 @@ export default function Hero() {
         <button
           type="button"
           onClick={toggleSound}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-800 font-semibold hover:border-emerald-500 transition-all cursor-pointer ml-auto shadow-sm"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-100 font-semibold hover:border-emerald-500 transition-all cursor-pointer ml-auto shadow-sm"
           title="Play Sound (Rayquaza Cry)"
         >
           {isPlayingAudio ? (

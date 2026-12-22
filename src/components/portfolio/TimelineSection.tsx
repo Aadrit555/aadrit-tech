@@ -126,13 +126,13 @@ export default function TimelineSection() {
         {/* Static track */}
         <div
           aria-hidden="true"
-          className="absolute left-3 top-2 bottom-2 w-0.5 bg-zinc-200 rounded-full"
+          className="absolute left-3 top-2 bottom-2 w-0.5 bg-zinc-200 dark:bg-zinc-700 rounded-full"
         />
         {/* Scroll-drawn active line */}
         <div
           ref={lineRef}
           aria-hidden="true"
-          className="absolute left-3 top-2 bottom-2 w-0.5 bg-emerald-600 rounded-full origin-top will-change-transform"
+          className="absolute left-3 top-2 bottom-2 w-0.5 bg-emerald-600 dark:bg-emerald-400 rounded-full origin-top will-change-transform"
         />
         {/* Walking pixel sprite */}
         <div
@@ -143,22 +143,22 @@ export default function TimelineSection() {
           <PixelSprite />
         </div>
 
-        <div className="divide-y divide-[var(--border)] border-y border-[var(--border)] bg-white/85 backdrop-blur-sm rounded-lg px-4">
+        <div className="divide-y divide-[var(--border)] border-y border-[var(--border)] bg-white/90 dark:bg-zinc-900/90 backdrop-blur-sm rounded-lg px-4">
           {TIMELINE_ITEMS.map((item, idx) => (
             <div
               key={idx}
-              className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4 py-4 hover:bg-emerald-500/[0.03] transition-colors"
+              className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4 py-4 hover:bg-emerald-500/[0.04] transition-colors"
             >
               <div className="flex-1 min-w-0 flex flex-wrap items-baseline gap-1.5 text-sm sm:text-base">
-                <span className="font-semibold text-zinc-950">{item.role}</span>
-                <span className="text-zinc-500 font-mono text-xs font-bold">@</span>
-                <span className="text-zinc-700 font-medium">{item.organization}</span>
+                <span className="font-semibold text-zinc-950 dark:text-zinc-50">{item.role}</span>
+                <span className="text-zinc-500 dark:text-zinc-400 font-mono text-xs font-bold">@</span>
+                <span className="text-zinc-700 dark:text-zinc-200 font-medium">{item.organization}</span>
               </div>
 
-              <div className="text-xs sm:text-sm text-zinc-700 font-mono font-medium sm:text-right whitespace-nowrap">
+              <div className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 font-mono font-medium sm:text-right whitespace-nowrap">
                 <span>{item.period}</span>
                 <span className="mx-1.5 opacity-50">·</span>
-                <span className="text-zinc-600">{item.location}</span>
+                <span className="text-zinc-600 dark:text-zinc-400">{item.location}</span>
               </div>
             </div>
           ))}

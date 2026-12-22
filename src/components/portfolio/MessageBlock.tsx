@@ -54,7 +54,7 @@ export default function MessageBlock() {
       <div className="bg-[var(--card)]/95 backdrop-blur-md border border-[var(--border)] rounded-xl p-6 sm:p-8 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 pb-5 border-b border-[var(--border)]">
           <div>
-            <p className="text-xs font-mono uppercase tracking-wider text-emerald-700 font-bold mb-1">
+            <p className="text-xs font-mono uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-bold mb-1">
               contact &amp; message
             </p>
             <h2 className="text-3xl sm:text-4xl font-medium lowercase text-[var(--foreground)]">
@@ -194,20 +194,20 @@ export default function MessageBlock() {
             <button
               type="submit"
               disabled={status === "sending"}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-zinc-900 text-white hover:bg-zinc-800 disabled:opacity-60 text-xs font-mono font-medium transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-zinc-900 dark:bg-emerald-500 text-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-emerald-400 disabled:opacity-60 text-xs font-mono font-semibold transition-colors cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" />
               <span>{status === "sending" ? "Sending..." : "Send message"}</span>
             </button>
 
             {status === "sent" && (
-              <p className="inline-flex items-center gap-1.5 text-xs font-mono text-emerald-700">
+              <p className="inline-flex items-center gap-1.5 text-xs font-mono text-emerald-700 dark:text-emerald-400">
                 <Check className="w-4 h-4" />
                 <span>{feedback}</span>
               </p>
             )}
             {status === "error" && (
-              <p className="inline-flex items-center gap-1.5 text-xs font-mono text-[#f9452d]">
+              <p className="inline-flex items-center gap-1.5 text-xs font-mono text-[#dc2626] dark:text-[#f87171]">
                 <AlertCircle className="w-4 h-4" />
                 <span>{feedback}</span>
               </p>

@@ -76,8 +76,8 @@ export default function PokemonBackground() {
           <source src="/images/emerald_title.webm" type="video/webm" />
         </video>
 
-        {/* Frosted paper backdrop overlay to ensure crisp, readable text contrast while keeping the Emerald animated scenery alive */}
-        <div className="absolute inset-0 bg-white/80 backdrop-blur-[2px]" />
+        {/* Frosted backdrop overlay for crisp WCAG AA contrast in light & dark mode */}
+        <div className="absolute inset-0 bg-white/80 dark:bg-zinc-950/85 backdrop-blur-[2px]" />
       </div>
 
       {/* 2. Subtle Ambient Emerald Ozone Motes */}
