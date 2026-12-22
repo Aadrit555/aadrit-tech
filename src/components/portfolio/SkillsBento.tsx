@@ -1,71 +1,111 @@
-const SKILL_CARDS = [
-  {
-    title: "systems & low-level",
-    badge: "CORE",
-    description:
-      "C (C99/C11), Embedded C, memory management, Linux system calls, POSIX threads, Makefiles, GCC/Clang, GDB, Valgrind, and hardware interfacing.",
-    colSpan: "lg:col-span-2",
-    hoverBorder: "hover:border-emerald-500/40",
-    badgeClass: "text-emerald-600 bg-emerald-500/10 border-emerald-500/20",
-  },
-  {
-    title: "machine learning",
-    badge: "PYTORCH",
-    description:
-      "Python, PyTorch, policy models, attention mechanisms, tokenizers, NumPy, and lightweight CPU inference for small models.",
-    colSpan: "",
-    hoverBorder: "hover:border-cyan-500/40",
-    badgeClass: "text-cyan-600 bg-cyan-500/10 border-cyan-500/20",
-  },
-  {
-    title: "security & verification",
-    badge: "HEMLOCK",
-    description:
-      "Cryptographic signatures, perceptual image hashing, tamper detection algorithms, and content verification systems.",
-    colSpan: "",
-    hoverBorder: "hover:border-amber-500/40",
-    badgeClass: "text-amber-600 bg-amber-500/10 border-amber-500/20",
-  },
-  {
-    title: "tools & workflow",
-    badge: "STACK",
-    description:
-      "Linux, Git & GitHub, Bash, Neovim, Docker, FastAPI, TypeScript, Next.js, and leading open-source student sprints.",
-    colSpan: "lg:col-span-2",
-    hoverBorder: "hover:border-purple-500/40",
-    badgeClass: "text-purple-600 bg-purple-500/10 border-purple-500/20",
-  },
+"use client";
+
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
+
+const ROW_ONE = [
+  "C (C99/C11)",
+  "Embedded C",
+  "Linux syscalls",
+  "POSIX threads",
+  "Makefiles",
+  "GCC/Clang",
+  "GDB",
+  "Valgrind",
+  "Memory management",
+];
+
+const ROW_TWO = [
+  "Python",
+  "PyTorch",
+  "Policy Models",
+  "ECDSA",
+  "Perceptual Hash",
+  "FastAPI",
+  "TypeScript",
+  "Next.js",
+  "Docker",
+  "Git & GitHub",
 ];
 
 export default function SkillsBento() {
-  return (
-    <section id="skills" className="py-8 sm:py-16 max-w-5xl mx-auto px-4 sm:px-6 relative z-10">
-      <h2 className="py-3 sm:py-4 text-3xl sm:text-4xl mb-4 sm:mb-8 lowercase font-medium">
-        skills
-      </h2>
+  const row1Ref = useRef<HTMLDivElement>(null);
+  const row2Ref = useRef<HTMLDivElement>(null);
 
-      {/* Bento Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {SKILL_CARDS.map((card) => (
-          <div
-            key={card.title}
-            className={`border border-[var(--border)] p-6 bg-[var(--card)] ${card.colSpan} rounded-lg ${card.hoverBorder} transition-colors`}
-          >
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-lg font-semibold lowercase text-[var(--foreground)]">
-                {card.title}
-              </h3>
+  useEffect(() => {
+    const r1 = row1Ref.current;
+    const r2 = row2Ref.current;
+    if (!r1 || !r2) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const ctx = gsap.context(() => {
+      gsap.to(r1, {
+        xPercent: -22,
+        ease: "none",
+        scrollTrigger: {
+          trigger: "#skills",
+          start: "top bottom",
+          end: "bottom top",
+          scrub: 0.6,
+        },
+      });
+      gsap.fromTo(
+        r2,
+        { xPercent: -22 },
+        {
+          xPercent: 0,
+          ease: "none",
+          scrollTrigger: {
+            trigger: "#skills",
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 0.6,
+          },
+        }
+      );
+    });
+
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <section id="skills" className="py-10 sm:py-16 w-full overflow-hidden relative z-10">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6">
+        <h2 className="py-3 sm:py-4 text-3xl sm:text-4xl mb-4 sm:mb-8 lowercase font-medium">
+          skills
+        </h2>
+      </div>
+
+      {/* Two opposing ScrollVelocity rows */}
+      <div className="space-y-4">
+        <div className="w-full overflow-hidden">
+          <div ref={row1Ref} className="flex gap-3 whitespace-nowrap will-change-transform px-4">
+            {[...ROW_ONE, ...ROW_ONE].map((item, idx) => (
               <span
-                className={`font-mono text-[10px] font-bold px-1.5 py-0.5 rounded border ${card.badgeClass}`}
+                key={`r1-${idx}`}
+                className="inline-flex items-center px-4 py-2.5 rounded-lg border border-[var(--border)] bg-white/90 text-zinc-900 font-mono text-xs sm:text-sm font-semibold shadow-sm"
               >
-                {card.badge}
+                {item}
               </span>
-            </div>
-            <p className="leading-relaxed text-sm text-[var(--muted)]">
-              {card.description}
-            </p>
+            ))}
           </div>
-        ))}
+        </div>
+
+        <div className="w-full overflow-hidden">
+          <div ref={row2Ref} className="flex gap-3 whitespace-nowrap will-change-transform px-4">
+            {[...ROW_TWO, ...ROW_TWO].map((item, idx) => (
+              <span
+                key={`r2-${idx}`}
+                className="inline-flex items-center px-4 py-2.5 rounded-lg border border-emerald-500/25 bg-zinc-950/90 text-emerald-300 font-mono text-xs sm:text-sm font-semibold shadow-sm"
+              >
+                {item}
+              </span>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );
