@@ -28,9 +28,11 @@ export default function Hero() {
   const [roleIndex, setRoleIndex] = useState(0);
   const [fadeState, setFadeState] = useState<"in" | "out">("in");
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
+    setMounted(true);
     let timeoutId: ReturnType<typeof setTimeout> | null = null;
     const interval = setInterval(() => {
       setFadeState("out");
@@ -63,9 +65,11 @@ export default function Hero() {
       id="hero"
       className="pt-24 sm:pt-32 pb-8 sm:pb-16 flex flex-col max-w-5xl mx-auto px-4 sm:px-6 relative z-10"
     >
-      <Suspense fallback={null}>
-        <FaultyTerminal />
-      </Suspense>
+      {mounted && (
+        <Suspense fallback={null}>
+          <FaultyTerminal />
+        </Suspense>
+      )}
       <div className="flex items-start relative z-10">
         <div className="w-full">
           {/* Main Title + Rotated "open to work." badge */}

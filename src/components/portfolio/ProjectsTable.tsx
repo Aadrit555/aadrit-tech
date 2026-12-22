@@ -6,8 +6,6 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { projects } from "@/data/portfolio";
 
-gsap.registerPlugin(ScrollTrigger);
-
 const PROJECT_DATES: Record<string, { label: string; flag?: string }> = {
   slm: { label: "Jan 2026" },
   hemlock: {
@@ -41,6 +39,7 @@ export default function ProjectsTable() {
     const el = stackRef.current;
     if (!el) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    gsap.registerPlugin(ScrollTrigger);
 
     const cards = el.querySelectorAll<HTMLElement>(".stack-card");
     const ctx = gsap.context(() => {

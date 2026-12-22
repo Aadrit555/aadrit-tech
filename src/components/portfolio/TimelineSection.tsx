@@ -4,8 +4,6 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-gsap.registerPlugin(ScrollTrigger);
-
 interface TimelineItem {
   role: string;
   organization: string;
@@ -81,6 +79,7 @@ export default function TimelineSection() {
     const sprite = spriteRef.current;
     if (!wrap || !line || !sprite) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    gsap.registerPlugin(ScrollTrigger);
 
     const ctx = gsap.context(() => {
       gsap.fromTo(

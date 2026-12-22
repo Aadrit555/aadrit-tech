@@ -4,8 +4,6 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-gsap.registerPlugin(ScrollTrigger);
-
 interface ScrollRevealProps {
   text: string;
   className?: string;
@@ -18,6 +16,7 @@ export default function ScrollReveal({ text, className = "" }: ScrollRevealProps
     const el = containerRef.current;
     if (!el) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    gsap.registerPlugin(ScrollTrigger);
 
     const words = el.querySelectorAll<HTMLSpanElement>(".sr-word");
     const ctx = gsap.context(() => {

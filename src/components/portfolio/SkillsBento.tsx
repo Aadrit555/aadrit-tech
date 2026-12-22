@@ -4,8 +4,6 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-gsap.registerPlugin(ScrollTrigger);
-
 const ROW_ONE = [
   "C (C99/C11)",
   "Embedded C",
@@ -40,6 +38,7 @@ export default function SkillsBento() {
     const r2 = row2Ref.current;
     if (!r1 || !r2) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    gsap.registerPlugin(ScrollTrigger);
 
     const ctx = gsap.context(() => {
       gsap.to(r1, {
